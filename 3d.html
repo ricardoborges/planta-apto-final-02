@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passeio 3D Interativo — Apartamento Final 02 (102 à 302)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    .viewport-3d {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #e9eef2;
+    }
+
+    #canvas-3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    .hud-3d-help {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(28, 29, 31, 0.88);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .hud-3d-help kbd {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      padding: 9px 8px;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .lighting-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .lighting-btn {
+      padding: 7px 6px;
+      justify-content: center;
+      font-size: 11.5px;
+    }
+
+    .minimap-card {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 220px;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      cursor: crosshair;
+    }
+
+    .minimap-card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .minimap-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .fs-controls {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .fs-btn {
+      background: rgba(23, 28, 35, 0.82);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .fs-btn:hover {
+      background: rgba(23, 28, 35, 0.95);
+    }
+
+    .fs-btn.active {
+      background: #1f4e5f;
+      border-color: #67c3d8;
+    }
+
+    .viewport-3d:fullscreen {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .cat-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .cat-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-card-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cat-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(0, 0, 0, 0.35);
+    }
+
+    .cat-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cat-toast {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(28, 29, 31, 0.88);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 6;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .cat-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .floor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .floor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .floor-row:hover {
+      border-color: var(--accent);
+    }
+
+    .floor-row-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .floor-row-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .floor-row-units {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .floor-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">3D</div>
+      <div>
+        <div class="brand-title">Apartamento Final 02 — Passeio 3D Interativo</div>
+        <div class="brand-sub">Escala real (1:1 em metros) · Pé-direito 2,65 m · Three.js</div>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button id="btn-theme" class="btn" title="Alternar tema claro/escuro">🌙 Escuro</button>
+      <button id="btn-fullscreen-top" class="btn" title="Abrir cena 3D em tela cheia">⛶ Tela cheia</button>
+      <a href="index.html" class="btn" style="text-decoration: none;">📐 Voltar ao 2D</a>
+      <button id="btn-reset-cam" class="btn">Centralizar Maquete</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <section class="panel-section">
+        <div class="section-label">Modo de Navegação</div>
+        <div class="mode-switch">
+          <button id="mode-orbit" class="btn mode-btn active">🏠 Maquete</button>
+          <button id="mode-walk" class="btn mode-btn">🚶 1ª Pessoa</button>
+        </div>
+        <div style="margin-top: 12px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:4px;">
+            <span>Campo de visão (Horizontal)</span>
+            <strong id="fov-value" style="color:var(--text);">100°</strong>
+          </div>
+          <input type="range" id="fov-slider" min="60" max="115" step="1" value="100" style="width:100%; accent-color:var(--accent); cursor:pointer;" />
+        </div>
+        <div style="margin-top: 10px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:4px;">
+            <span>Altura dos olhos</span>
+            <strong id="eye-value" style="color:var(--text);">1,55 m</strong>
+          </div>
+          <input type="range" id="eye-slider" min="0.80" max="2.20" step="0.01" value="1.55" style="width:100%; accent-color:var(--accent); cursor:pointer;" />
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">🏢 Andares do Prédio (Colina)</div>
+        <div class="mode-switch">
+          <button id="btn-only-32" class="btn mode-btn active" title="Mostra apenas o Apto 32 (visualização isolada)">🏠 Só Apto 32</button>
+          <button id="btn-full-building" class="btn mode-btn" title="Mostra todos os 7 andares + cobertura e colina">🏢 Prédio Inteiro</button>
+        </div>
+        <button id="btn-isolate-building" class="btn mode-btn" style="width:100%; margin-top:6px;" title="Oculta a vizinhança e exibe apenas o seu prédio isolado">🏝️ Isolar Meu Prédio</button>
+        <div style="margin-top: 10px;">
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); margin-bottom:4px;">
+            <span>Corte por andar</span>
+            <strong id="floor-cut-value" style="color:var(--text);">Só Apto 32</strong>
+          </div>
+          <input type="range" id="floor-cut-slider" min="-1" max="7" step="1" value="-1" style="width:100%; accent-color:var(--accent); cursor:pointer;" />
+        </div>
+        <div id="floor-filter-list" class="floor-list"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Iluminação</div>
+        <div class="lighting-grid">
+          <button class="btn lighting-btn active" data-light="day">☀️ Dia</button>
+          <button class="btn lighting-btn" data-light="sunset">🌇 Tarde</button>
+          <button class="btn lighting-btn" data-light="night">🌙 Noite</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Camadas 3D</div>
+        <div class="layer-list">
+          <label class="toggle-row">
+            <span>Mobiliário 3D</span>
+            <input type="checkbox" id="toggle-furniture" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Louças e cozinha</span>
+            <input type="checkbox" id="toggle-fixtures" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Armários embutidos</span>
+            <input type="checkbox" id="toggle-closets" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Portas (folhas)</span>
+            <input type="checkbox" id="toggle-doors" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Teto / Laje</span>
+            <input type="checkbox" id="toggle-ceiling" />
+          </label>
+          <label class="toggle-row">
+            <span>🐾 Gatos (2)</span>
+            <input type="checkbox" id="toggle-cat" checked />
+          </label>
+          <label class="toggle-row">
+            <span>🏙️ Entorno / Vizinhança</span>
+            <input type="checkbox" id="toggle-surroundings" checked />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">🐾 Gatos Passeando</div>
+        <div class="cat-card">
+          <div class="cat-card-header">
+            <span class="cat-swatch" style="background:#847158; border-color:#231e1a;"></span>
+            <span>Gato 1 · Tigrado</span>
+          </div>
+          <div id="cat-status-0" class="cat-status">📍 Living · passeando</div>
+          <div class="mode-switch">
+            <button id="btn-find-cat-0" class="btn mode-btn" title="Aproxima a câmera do gato Tigrado">👀 Ver</button>
+            <button id="btn-follow-cat-0" class="btn mode-btn" title="Acompanha o gato Tigrado">🐾 Seguir</button>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card-header">
+            <span class="cat-swatch" style="background:linear-gradient(135deg,#5a4f42 50%,#f7f6f2 50%); border-color:#4a4035;"></span>
+            <span>Gato 2 · Rajado &amp; Branco</span>
+          </div>
+          <div id="cat-status-1" class="cat-status">📍 Living · passeando</div>
+          <div class="mode-switch">
+            <button id="btn-find-cat-1" class="btn mode-btn" title="Aproxima a câmera do gato Rajado e Branco">👀 Ver</button>
+            <button id="btn-follow-cat-1" class="btn mode-btn" title="Acompanha o gato Rajado e Branco">🐾 Seguir</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Ir para Ambiente</div>
+        <div id="room-nav-list" class="room-list"></div>
+      </section>
+    </aside>
+
+    <section id="viewport-3d" class="viewport-3d">
+      <canvas id="canvas-3d"></canvas>
+      <div id="cat-toast" class="cat-toast">🐾 Miau!</div>
+      <div class="fs-controls">
+        <button id="btn-pointer-lock" class="fs-btn" style="display:none;" title="Trava o cursor na cena para olhar 360° livremente (ESC para sair)">🎯 Travar Mouse (360°)</button>
+        <button id="btn-fullscreen" class="fs-btn" title="Alternar tela cheia">⛶ Tela cheia</button>
+      </div>
+      <div id="hud-help" class="hud-3d-help">
+        <span><strong>Maquete:</strong> Arraste para girar · Scroll para zoom · Botão direito para mover</span>
+      </div>
+      <div id="minimap-card" class="minimap-card" title="Clique no mapa para ir até o ponto">
+        <svg id="minimap-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="minimap-hint">Clique no mapa para ir até lá</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="viewer3d.js?v=21"></script>
+</body>
+</html>

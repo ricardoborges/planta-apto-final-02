@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planta 2D Digital — Apartamento Final 02 (102 à 302)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">02</div>
+      <div>
+        <div class="brand-title">Apartamento Final 02 — Planta 2D Digital</div>
+        <div class="brand-sub">Pavimento Tipo (Aptos 102 à 302) · Escala real em metros</div>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button id="btn-theme" class="btn" title="Alternar tema claro/escuro">🌙 Escuro</button>
+      <a href="3d.html" class="btn btn-primary" style="text-decoration: none;">🧊 Ver em 3D</a>
+      <button id="btn-measure" class="btn" title="Clique em dois pontos na planta para medir distâncias reais">
+        📏 Trena
+      </button>
+      <button id="btn-export-svg" class="btn">Exportar SVG</button>
+      <button id="btn-export-png" class="btn">Exportar PNG</button>
+      <button id="btn-export-dxf" class="btn">Exportar DXF (CAD)</button>
+      <button id="btn-print" class="btn">Imprimir / PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <section class="panel-section">
+        <div class="section-label">Resumo do Imóvel</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value">89,93 m²</div>
+            <div class="metric-label">Área útil (planta)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">13,43 × 8,80 m</div>
+            <div class="metric-label">Envelope externo</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">3 + Dep.</div>
+            <div class="metric-label">Dormitórios (1 suíte)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">2</div>
+            <div class="metric-label">Banheiros (Social + Suíte)</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Camadas</div>
+        <div class="layer-list">
+          <label class="toggle-row">
+            <span>Cotas externas</span>
+            <input type="checkbox" data-layer="layer-dimensions" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Nomes e áreas (m²)</span>
+            <input type="checkbox" data-layer="layer-labels" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Louças e bancadas</span>
+            <input type="checkbox" data-layer="layer-fixtures" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Armários embutidos</span>
+            <input type="checkbox" data-layer="layer-closets" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Mobiliário moderno (sugestão)</span>
+            <input type="checkbox" data-layer="layer-furniture" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Texturas de piso</span>
+            <input type="checkbox" data-layer="layer-floors" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Hall / Escada (referência)</span>
+            <input type="checkbox" data-layer="layer-hall" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Medidas de portas/janelas</span>
+            <input type="checkbox" data-layer="layer-opening-labels" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Ambientes</div>
+        <div id="room-list" class="room-list"></div>
+        <div id="room-detail" class="room-detail">
+          <strong>Selecione um ambiente</strong>
+          Clique em qualquer cômodo na planta ou na lista acima para ver as medidas exatas.
+        </div>
+      </section>
+    </aside>
+
+    <section id="canvas-stage" class="canvas-stage">
+      <div id="measure-banner" class="measure-banner">
+        <span id="measure-text">Modo Trena: clique no ponto inicial na planta</span>
+        <button id="btn-clear-measure" class="btn" style="padding: 3px 8px; font-size: 11px;">Limpar</button>
+      </div>
+
+      <div id="plan-sheet" class="plan-sheet">
+        <svg id="floorplan-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="hud-bottom">
+        <button id="btn-zoom-out" class="btn" title="Diminuir zoom">−</button>
+        <span id="zoom-readout" class="zoom-readout">100%</span>
+        <button id="btn-zoom-in" class="btn" title="Aumentar zoom">+</button>
+        <button id="btn-zoom-reset" class="btn" title="Centralizar planta">Ajustar</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

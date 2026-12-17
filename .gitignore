@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+node_modules/
+
+# Fotos reais (contêm GPS no EXIF) — mantidas só localmente
+assets/**/*.jpg
+assets/**/*.jpeg
+assets/**/*.png
+assets/**/*.heic
