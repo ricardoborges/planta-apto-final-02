@@ -265,9 +265,315 @@ function makeArtificialTurfTexture() {
   return tex;
 }
 
+function makeGlassBlockTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  // Borda espessa esverdeada/acinzentada típica da refração interna do bloco de vidro
+  ctx.fillStyle = '#4e6064';
+  ctx.fillRect(0, 0, 256, 256);
+  // Aro interno refrativo
+  const rimGrad = ctx.createLinearGradient(0, 0, 256, 256);
+  rimGrad.addColorStop(0, '#9cb5ba');
+  rimGrad.addColorStop(0.5, '#6d8287');
+  rimGrad.addColorStop(1, '#3e4f54');
+  ctx.fillStyle = rimGrad;
+  ctx.fillRect(10, 10, 236, 236);
+  // Miolo translúcido com relevo ondulado (efeito vidro ondulado / "wave")
+  const centerGrad = ctx.createRadialGradient(110, 100, 14, 128, 128, 122);
+  centerGrad.addColorStop(0, '#eef7f9');
+  centerGrad.addColorStop(0.55, '#bdd3d8');
+  centerGrad.addColorStop(0.88, '#7b949a');
+  centerGrad.addColorStop(1, '#506469');
+  ctx.fillStyle = centerGrad;
+  ctx.fillRect(22, 22, 212, 212);
+  // Ondulações sutis de refração do vidro
+  for (let i = 0; i < 6; i++) {
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.36)' : 'rgba(52, 72, 78, 0.24)';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(26, 44 + i * 32);
+    ctx.bezierCurveTo(88, 22 + i * 32, 168, 66 + i * 32, 230, 44 + i * 32);
+    ctx.stroke();
+  }
+  // Brilho especular na quina superior esquerda + chanfro interno
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(20, 20, 216, 216);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeTulipArtTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 170;
+  const ctx = c.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 256, 170);
+  bg.addColorStop(0, '#e89d1c');
+  bg.addColorStop(0.5, '#f2b82e');
+  bg.addColorStop(1, '#c96818');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 170);
+  // Manchas azuis no topo central (como no quadro real!)
+  ctx.fillStyle = 'rgba(72, 128, 196, 0.72)';
+  ctx.beginPath();
+  ctx.ellipse(128, 34, 48, 28, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Folhas verdes/amareladas na base
+  ctx.strokeStyle = '#6c7c32';
+  ctx.lineWidth = 4;
+  const tulips = [
+    [62, 108], [86, 86], [108, 66], [128, 92], [148, 62], [172, 88], [192, 112], [112, 116], [156, 114],
+  ];
+  for (const [tx, ty] of tulips) {
+    ctx.beginPath();
+    ctx.moveTo(tx, 165);
+    ctx.quadraticCurveTo(tx - 6, (ty + 165) * 0.5, tx, ty + 10);
+    ctx.stroke();
+    ctx.fillStyle = '#fbfaf5';
+    ctx.beginPath();
+    ctx.ellipse(tx, ty, 8, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(220, 200, 170, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(tx + 2, ty + 3, 4, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeLighthouseArtTexture() {
+  const c = document.createElement('canvas');
+  c.width = 180;
+  c.height = 240;
+  const ctx = c.getContext('2d');
+  const sky = ctx.createLinearGradient(0, 0, 0, 165);
+  sky.addColorStop(0, '#c8b8a4');
+  sky.addColorStop(0.6, '#e8d8be');
+  sky.addColorStop(1, '#f3e5c8');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 180, 165);
+  const sea = ctx.createLinearGradient(0, 165, 0, 240);
+  sea.addColorStop(0, '#8ba09e');
+  sea.addColorStop(1, '#c9baa2');
+  ctx.fillStyle = sea;
+  ctx.fillRect(0, 165, 180, 75);
+  // Ilha rochosa + farol branco e vermelho (foto real!)
+  ctx.fillStyle = '#7b6248';
+  ctx.beginPath();
+  ctx.ellipse(90, 168, 42, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f2efe8';
+  ctx.fillRect(85, 118, 10, 46);
+  ctx.fillStyle = '#a83c2c';
+  ctx.fillRect(84, 114, 12, 8);
+  ctx.fillRect(86, 130, 8, 6);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeStripedPillowTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#d8dce2';
+  ctx.fillRect(0, 0, 128, 128);
+  const colors = ['#24344f', '#5a6a85', '#c8ced8', '#1d2b44', '#8e99aa', '#e5e7ec'];
+  for (let x = 0; x < 128; x += 6) {
+    ctx.fillStyle = colors[(x / 6) % colors.length];
+    ctx.fillRect(x, 0, 4, 128);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeFloralPillowTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ebeae6';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillStyle = '#2d4166';
+  for (const [fx, fy, r] of [[28, 32, 14], [92, 40, 16], [56, 84, 18], [102, 104, 12], [22, 98, 11]]) {
+    for (let a = 0; a < 5; a++) {
+      const ang = (a / 5) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(fx + Math.cos(ang) * r * 0.5, fy + Math.sin(ang) * r * 0.5, r * 0.42, r * 0.24, ang, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeRackWalnutTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#6f482b';
+  ctx.fillRect(0, 0, 256, 128);
+  for (let y = 0; y < 128; y += 3) {
+    const shade = Math.sin(y * 0.22) * 12 + Math.cos(y * 0.09) * 8;
+    ctx.fillStyle = `rgb(${Math.round(111 + shade)}, ${Math.round(72 + shade * 0.7)}, ${Math.round(43 + shade * 0.5)})`;
+    ctx.fillRect(0, y, 256, 3);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeCheckeredGreenTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const cell = 16;
+  for (let y = 0; y < 128; y += cell) {
+    for (let x = 0; x < 128; x += cell) {
+      const ix = (x / cell) % 2;
+      const iy = (y / cell) % 2;
+      if (ix === 0 && iy === 0) ctx.fillStyle = '#f3f5f1';
+      else if (ix === 1 && iy === 1) ctx.fillStyle = '#5c916b';
+      else ctx.fillStyle = '#a7c8af';
+      ctx.fillRect(x, y, cell, cell);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3.5, 3.5);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeOvalRosePlaqueTexture() {
+  const c = document.createElement('canvas');
+  c.width = 180;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  // Fundo creme + borda azul-marinho escura irregular (prato oval decorativo à esquerda do aquário!)
+  ctx.fillStyle = '#1b2436';
+  ctx.fillRect(0, 0, 180, 256);
+  const grad = ctx.createRadialGradient(90, 128, 12, 90, 128, 86);
+  grad.addColorStop(0, '#dcd6ca');
+  grad.addColorStop(0.68, '#b8b2a8');
+  grad.addColorStop(0.86, '#43516a');
+  grad.addColorStop(1, '#1a2233');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(90, 128, 78, 114, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Folhas verdes escuras
+  ctx.fillStyle = '#384f34';
+  for (const [lx, ly, rot] of [[68, 148, -0.5], [112, 145, 0.5], [84, 102, -0.2], [104, 116, 0.4], [76, 174, -0.4]]) {
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 16, 7, rot, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Rosas cor-de-rosa no centro
+  for (const [rx, ry, rr] of [[92, 152, 18], [98, 116, 12], [86, 86, 8]]) {
+    ctx.fillStyle = '#b96d78';
+    ctx.beginPath();
+    ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#dfa0aa';
+    ctx.beginPath();
+    ctx.arc(rx - 2, ry - 2, rr * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7d3a46';
+    ctx.beginPath();
+    ctx.arc(rx, ry, rr * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeGrapePlaqueTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 200;
+  const ctx = c.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 128, 200);
+  bg.addColorStop(0, '#afa598');
+  bg.addColorStop(0.5, '#cec7ba');
+  bg.addColorStop(1, '#9e958a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 128, 200);
+  // Furo superior de pendurar
+  ctx.fillStyle = '#4a4540';
+  ctx.beginPath();
+  ctx.arc(64, 20, 6, 0, Math.PI * 2);
+  ctx.fill();
+  // Flores rosadas no topo
+  for (const [fx, fy] of [[42, 62], [78, 56]]) {
+    ctx.fillStyle = '#8b525c';
+    ctx.beginPath(); ctx.arc(fx, fy, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d49aa4';
+    ctx.beginPath(); ctx.arc(fx - 2, fy - 2, 9, 0, Math.PI * 2); ctx.fill();
+  }
+  // Cacho de uvas roxas descendo à direita
+  ctx.fillStyle = '#53356b';
+  for (const [gx, gy] of [[78, 86], [90, 92], [72, 98], [84, 104], [94, 106], [78, 114], [86, 122], [80, 132]]) {
+    ctx.beginPath(); ctx.arc(gx, gy, 7, 0, Math.PI * 2); ctx.fill();
+  }
+  // Folhas verdes
+  ctx.fillStyle = '#4d5d3c';
+  ctx.beginPath(); ctx.ellipse(54, 92, 16, 7, -0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(72, 148, 12, 5, 0.4, 0, Math.PI * 2); ctx.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeBlossomPlaqueTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 200;
+  const ctx = c.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 0, 200);
+  bg.addColorStop(0, '#2a4a24');
+  bg.addColorStop(0.28, '#5f7d52');
+  bg.addColorStop(0.65, '#c4cfc0');
+  bg.addColorStop(1, '#d8dfd3');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 128, 200);
+  // Furo superior de pendurar
+  ctx.fillStyle = '#e8ebe4';
+  ctx.beginPath();
+  ctx.arc(64, 20, 6, 0, Math.PI * 2);
+  ctx.fill();
+  // Flores claras branco/pêssego + folhas escuras
+  ctx.fillStyle = '#2d4426';
+  for (const [lx, ly, rot] of [[38, 118, -0.4], [88, 132, 0.5], [52, 152, -0.3], [82, 86, 0.3]]) {
+    ctx.beginPath(); ctx.ellipse(lx, ly, 15, 7, rot, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const [fx, fy, rr] of [[56, 86, 15], [72, 108, 14], [46, 132, 11]]) {
+    ctx.fillStyle = '#e8e5d8';
+    ctx.beginPath(); ctx.arc(fx, fy, rr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d9b58c';
+    ctx.beginPath(); ctx.arc(fx + 2, fy + 2, rr * 0.45, 0, Math.PI * 2); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
   const root = new THREE.Group();
   root.name = 'full-building-3d';
+  const animatedFish = [];
 
   const brownTex = makeFacadeBrownTexture();
   const balconyTileTex = makeBalconyFacadeTileTexture();
@@ -277,6 +583,16 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
   const darkAwningTex = makeDarkAwningTexture();
   const beigeColonialTex = makeBeigeColonialTileTexture();
   const turfTex = makeArtificialTurfTexture();
+  const glassBlockTex = makeGlassBlockTexture();
+  const tulipArtTex = makeTulipArtTexture();
+  const lighthouseArtTex = makeLighthouseArtTexture();
+  const stripedPillowTex = makeStripedPillowTexture();
+  const floralPillowTex = makeFloralPillowTexture();
+  const rackWalnutTex = makeRackWalnutTexture();
+  const checkeredGreenTex = makeCheckeredGreenTexture();
+  const ovalRosePlaqueTex = makeOvalRosePlaqueTexture();
+  const grapePlaqueTex = makeGrapePlaqueTexture();
+  const blossomPlaqueTex = makeBlossomPlaqueTexture();
 
   const MAT = {
     facadeWhite: new THREE.MeshStandardMaterial({ color: '#f2f0ea', roughness: 0.80 }),
@@ -297,6 +613,7 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     snakePlantGreen: new THREE.MeshStandardMaterial({ color: '#4d7a3c', roughness: 0.72 }),
     dracaenaRed: new THREE.MeshStandardMaterial({ color: '#6b362e', roughness: 0.78 }),
     frostedGlass: new THREE.MeshStandardMaterial({ color: '#dce4ea', roughness: 0.55, transparent: true, opacity: 0.78, side: THREE.DoubleSide }),
+    frostedDoorGlass: new THREE.MeshStandardMaterial({ color: '#c4dcd7', roughness: 0.44, metalness: 0.08, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
     alumFrame: new THREE.MeshStandardMaterial({ color: '#b8bdc2', roughness: 0.40, metalness: 0.55 }),
     darkWoodGate: new THREE.MeshStandardMaterial({ color: '#4a2c1d', roughness: 0.68 }),
     safetyYellow: new THREE.MeshStandardMaterial({ color: '#d9b21c', roughness: 0.45 }),
@@ -340,16 +657,43 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     smartLockGlass: new THREE.MeshStandardMaterial({ color: '#0d1015', roughness: 0.08, metalness: 0.42 }),
     smartLockMetal: new THREE.MeshStandardMaterial({ color: '#4c5259', roughness: 0.28, metalness: 0.78 }),
     smartLockLed: new THREE.MeshBasicMaterial({ color: '#e2f1ff' }),
-    sofaNavy: new THREE.MeshStandardMaterial({ color: '#1d3354', roughness: 0.85 }),
+    sofaNavy: new THREE.MeshStandardMaterial({ color: '#1b3050', roughness: 0.86 }),
     sofaGray: new THREE.MeshStandardMaterial({ color: '#6b727d', roughness: 0.84 }),
-    mirrorGlass: new THREE.MeshStandardMaterial({ color: '#dce6ee', roughness: 0.05, metalness: 0.92 }),
+    pillowStriped: new THREE.MeshStandardMaterial({ map: stripedPillowTex, roughness: 0.88 }),
+    pillowFloral: new THREE.MeshStandardMaterial({ map: floralPillowTex, roughness: 0.88 }),
+    mirrorGlass: new THREE.MeshStandardMaterial({ color: '#c8d8e4', roughness: 0.04, metalness: 0.94 }),
+    rackCream: new THREE.MeshStandardMaterial({ color: '#e8e1d3', roughness: 0.48, metalness: 0.04 }),
+    rackWalnut: new THREE.MeshStandardMaterial({ map: rackWalnutTex, roughness: 0.50, metalness: 0.05 }),
+    tvBezel: new THREE.MeshStandardMaterial({ color: '#14171c', roughness: 0.36, metalness: 0.45 }),
+    tvScreen: new THREE.MeshStandardMaterial({ color: '#0a0d12', roughness: 0.08, metalness: 0.38 }),
+    glassBlock: new THREE.MeshStandardMaterial({ map: glassBlockTex, color: '#e6f2f5', roughness: 0.08, metalness: 0.18, transparent: true, opacity: 0.64 }),
+    groutWhite: new THREE.MeshStandardMaterial({ color: '#f1f0eb', roughness: 0.90, metalness: 0.0 }),
+    gessoWhite: new THREE.MeshStandardMaterial({ color: '#f3f3f0', emissive: '#2e2e2c', emissiveIntensity: 0.20, roughness: 0.88 }),
+    spotLedWarm: new THREE.MeshStandardMaterial({ color: '#fff8e8', emissive: '#ffebbf', emissiveIntensity: 1.5, roughness: 0.2 }),
+    bookCoverDark: new THREE.MeshStandardMaterial({ color: '#22262b', roughness: 0.72 }),
+    decorWhite: new THREE.MeshStandardMaterial({ color: '#f2f1ec', roughness: 0.35 }),
     blackGranite: new THREE.MeshStandardMaterial({ color: '#1a1d20', roughness: 0.22, metalness: 0.18 }),
     applianceWhite: new THREE.MeshStandardMaterial({ color: '#f5f6f7', roughness: 0.26, metalness: 0.10 }),
-    aquariumGlow: new THREE.MeshStandardMaterial({ color: '#a8d96c', emissive: '#689f38', emissiveIntensity: 0.55, roughness: 0.25 }),
-    checkeredGreen: new THREE.MeshStandardMaterial({ color: '#6fa37a', roughness: 0.88 }),
+    aquariumGlow: new THREE.MeshStandardMaterial({ color: '#45d4e0', emissive: '#1a7e8a', emissiveIntensity: 0.38, roughness: 0.06, metalness: 0.12, transparent: true, opacity: 0.28, depthWrite: false }),
+    aquariumGlass: new THREE.MeshStandardMaterial({ color: '#d8f6fa', roughness: 0.04, metalness: 0.18, transparent: true, opacity: 0.22, depthWrite: false }),
+    aquariumSubstrate: new THREE.MeshStandardMaterial({ color: '#2b241c', roughness: 0.95 }),
+    aquariumFrameOuter: new THREE.MeshStandardMaterial({ color: '#cfc6b5', roughness: 0.62 }),
+    aquariumFrameRidge: new THREE.MeshStandardMaterial({ color: '#dfd8c8', roughness: 0.55 }),
+    aquariumFrameGroove: new THREE.MeshStandardMaterial({ color: '#a59c8b', roughness: 0.72 }),
+    plaqueOvalRose: new THREE.MeshStandardMaterial({ map: ovalRosePlaqueTex, roughness: 0.52 }),
+    plaqueGrape: new THREE.MeshStandardMaterial({ map: grapePlaqueTex, roughness: 0.58 }),
+    plaqueBlossom: new THREE.MeshStandardMaterial({ map: blossomPlaqueTex, roughness: 0.58 }),
+    aquariumPlantLight: new THREE.MeshStandardMaterial({ color: '#72c946', emissive: '#224a12', emissiveIntensity: 0.25, roughness: 0.65 }),
+    aquariumPlantMid: new THREE.MeshStandardMaterial({ color: '#449930', emissive: '#14380c', emissiveIntensity: 0.22, roughness: 0.68 }),
+    aquariumPlantDark: new THREE.MeshStandardMaterial({ color: '#2a6920', roughness: 0.72 }),
+    fishOrange: new THREE.MeshStandardMaterial({ color: '#ff6a14', emissive: '#b83c00', emissiveIntensity: 0.45, roughness: 0.30 }),
+    fishNeonBlue: new THREE.MeshStandardMaterial({ color: '#00d9ff', emissive: '#007ca8', emissiveIntensity: 0.55, roughness: 0.25 }),
+    fishYellow: new THREE.MeshStandardMaterial({ color: '#ffd426', emissive: '#a87d00', emissiveIntensity: 0.40, roughness: 0.30 }),
+    checkeredGreen: new THREE.MeshStandardMaterial({ map: checkeredGreenTex, roughness: 0.90 }),
     xmasGreen: new THREE.MeshStandardMaterial({ color: '#1e4d2b', roughness: 0.85 }),
     xmasRed: new THREE.MeshStandardMaterial({ color: '#c81e1e', roughness: 0.30, metalness: 0.25 }),
-    tulipArt: new THREE.MeshStandardMaterial({ color: '#e89c24', roughness: 0.72 }),
+    tulipArt: new THREE.MeshStandardMaterial({ map: tulipArtTex, roughness: 0.65 }),
+    lighthouseArt: new THREE.MeshStandardMaterial({ map: lighthouseArtTex, roughness: 0.68 }),
     hydrangeaArt: new THREE.MeshStandardMaterial({ color: '#7fa8c9', roughness: 0.72 }),
     handrail: new THREE.MeshStandardMaterial({ color: '#c4c9ce', roughness: 0.32, metalness: 0.78 }),
     soilCut: new THREE.MeshStandardMaterial({ color: '#8c694b', roughness: 0.96 }),
@@ -508,7 +852,7 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
   // Helper para criar um apartamento genérico completo (planta original), lado +1 (Final 02) ou -1 (Final 01 espelhado)
   // balconyStyle: 'wood' (padrão alvenaria + balaustrada madeira) | 'fume' (Apto 12: vidro fumê escuro) | 'clear' (Apto 102: vidro transparente)
   // balconyPlanter: true no Apto 22 (jardineira/floreira original da planta dos anos 80 na faixa de 0,45 × 2,10 m!)
-  function buildApartmentShell(parent, baseY, side = 1, balconyStyle = 'wood', balconyPlanter = false) {
+  function buildApartmentShell(parent, baseY, side = 1, balconyStyle = 'wood', balconyPlanter = false, openKitchen = false) {
     const aptGroup = new THREE.Group();
     const mapX = (x, w) => (side === 1 ? x : -(x + w));
 
@@ -548,10 +892,24 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
       if (w.height === 0.46) continue;
       const h = w.height ? w.height : (w.kind === 'low' ? 1.05 : CEIL_H);
       const isOuter = (w.y === 0 || w.y >= 8.6 || w.x >= 13.2 || (w.y === 2.25 && w.x >= 9.0));
+      // No Apto 102 (openKitchen), recorta o vão vazado do aquário embutido na parede Sul do jantar (Z = 5.55, X = 4.92..5.88, y = 1.24..1.72)!
+      if (openKitchen && side === 1 && w.y === 5.55 && w.x === 2.575 && w.w > 4.0) {
+        const aqX0 = 4.92;
+        const aqX1 = 5.88;
+        const aqY0 = 1.24;
+        const aqY1 = 1.72;
+        addBox(aptGroup, w.x, baseY, w.y, aqX0 - w.x, h, w.h, MAT.wallInt, true, true);
+        addBox(aptGroup, aqX1, baseY, w.y, (w.x + w.w) - aqX1, h, w.h, MAT.wallInt, true, true);
+        addBox(aptGroup, aqX0, baseY, w.y, aqX1 - aqX0, aqY0, w.h, MAT.wallInt, true, true);
+        addBox(aptGroup, aqX0, baseY + aqY1, w.y, aqX1 - aqX0, h - aqY1, w.h, MAT.wallInt, true, true);
+        continue;
+      }
       addBox(aptGroup, mapX(w.x, w.w), baseY, w.y, w.w, h, w.h, isOuter ? MAT.facadeWhite : MAT.wallInt, true, true);
     }
-    // Parede original da cozinha (fechada na planta original dos outros apartamentos)
-    addBox(aptGroup, mapX(3.975, 0.15), baseY, 3.70, 0.15, CEIL_H, 1.15, MAT.wallInt, true, true);
+    // Parede original da cozinha (fechada na planta original dos outros apartamentos; aberta no Apto 102 com passa-pratos de blocos de vidro!)
+    if (!openKitchen) {
+      addBox(aptGroup, mapX(3.975, 0.15), baseY, 3.70, 0.15, CEIL_H, 1.15, MAT.wallInt, true, true);
+    }
     // Varanda:
     // - Padrão ('wood'): mureta de alvenaria (0,56 m) revestida + balaustrada amadeirada em cima
     // - Apto 12 ('fume'): mureta revestida + fechamento total em vidro fumê azul-escuro com perfis de alumínio (igual à foto!)
@@ -1744,7 +2102,7 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
   for (let i = 4; i <= 6; i++) {
     const g = floorGroups[i];
     const y = FLOOR_H * i;
-    buildApartmentShell(g, y, 1, i === 4 ? 'clear' : 'wood', i >= 5);  // Final 02 (102 com vidro transparente; 202 e 302 padrão madeira + jardim original!)
+    buildApartmentShell(g, y, 1, i === 4 ? 'clear' : 'wood', i >= 5, i === 4);  // Final 02 (102 com vidro transparente + cozinha americana aberta; 202 e 302 padrão madeira + jardim original!)
     buildApartmentShell(g, y, -1, 'wood'); // Final 01 espelhado (101, 201, 301)
     buildStairCoreLevel(g, y, i < 6, true);
 
@@ -1831,72 +2189,477 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
       addBox(g, -1.08, y + 0.01, 3.33, 0.80, 2.11, 0.05, MAT.facadeWhite, true, true);
       addBox(g, -0.98, y + 1.00, 3.29, 0.03, 0.12, 0.04, MAT.handrail, false, false);
 
-      // === INTERIOR REAL DO APTO 102 (SALA, VARANDA FECHADA E COZINHA — fiel às 10 fotos reais!) ===
-      // 1. SALA DE ESTAR (X = 1.50..7.05, Z = 0.15..5.45)
-      // Sofá de canto em L (base azul-marinho + assento cinza) no canto Noroeste (fotos 2 e 5)
-      addBox(g, 1.62, y, 0.22, 3.45, 0.30, 0.86, MAT.sofaNavy, true, true);                 // Base longa Norte
-      addBox(g, 1.65, y + 0.30, 0.25, 3.38, 0.14, 0.80, MAT.sofaGray, true, true);          // Assento longo cinza
-      addBox(g, 1.62, y + 0.30, 0.20, 3.45, 0.50, 0.18, MAT.sofaNavy, true, true);          // Encosto Norte
-      addBox(g, 1.62, y, 1.08, 0.92, 0.30, 1.15, MAT.sofaNavy, true, true);                 // Base da chaise (junto à porta)
-      addBox(g, 1.65, y + 0.30, 1.08, 0.86, 0.14, 1.12, MAT.sofaGray, true, true);          // Assento chaise cinza
-      addBox(g, 1.62, y + 0.30, 1.08, 0.18, 0.48, 0.95, MAT.sofaNavy, true, true);          // Encosto lateral Oeste
-      // Quadro colorido de tulipas (parede Oeste) + quadros costeiros (parede Norte)
-      addBox(g, 1.53, y + 1.42, 0.68, 0.03, 0.62, 0.96, MAT.facadeWhite, false, false);
-      addBox(g, 1.545, y + 1.47, 0.73, 0.02, 0.52, 0.86, MAT.tulipArt, false, false);
-      addBox(g, 1.98, y + 1.40, 0.18, 0.68, 0.88, 0.03, MAT.woodWarm, false, false);
-      addBox(g, 2.04, y + 1.46, 0.195, 0.56, 0.76, 0.02, MAT.paintingBlue, false, false);
-      addBox(g, 5.45, y + 1.40, 0.18, 0.58, 0.76, 0.03, MAT.woodWarm, false, false);
-      addBox(g, 5.50, y + 1.45, 0.195, 0.48, 0.66, 0.02, MAT.paintingBlue, false, false);
+      // === INTERIOR REAL DO APTO 102 (SALA, VARANDA FECHADA E COZINHA — fiel às fotos reais!) ===
+      // 1. SALA DE ESTAR (X = 1.50..6.925, Z = 0.15..5.55)
+      // Sofá de canto em L (base azul-marinho + assento cinza + encostos de cabeça + almofadas listradas e florais!)
+      addBox(g, 1.62, y + 0.04, 0.22, 3.45, 0.26, 0.86, MAT.sofaNavy, true, true);          // Base longa Norte
+      addBox(g, 1.65, y + 0.30, 0.25, 3.38, 0.15, 0.82, MAT.sofaGray, true, true);          // Assento longo cinza
+      addBox(g, 1.62, y + 0.30, 0.20, 3.45, 0.48, 0.18, MAT.sofaNavy, true, true);          // Encosto Norte
+      addBox(g, 1.62, y + 0.04, 1.08, 0.94, 0.26, 1.15, MAT.sofaNavy, true, true);          // Base da chaise (junto à porta)
+      addBox(g, 1.65, y + 0.30, 1.08, 0.88, 0.15, 1.12, MAT.sofaGray, true, true);          // Assento chaise cinza
+      addBox(g, 1.62, y + 0.30, 1.08, 0.18, 0.46, 0.96, MAT.sofaNavy, true, true);          // Encosto lateral Oeste
+      // Pés cromados do sofá
+      for (const [fx, fz] of [[1.68, 2.15], [2.46, 2.15], [2.62, 1.00], [4.98, 1.00]]) {
+        addBox(g, fx, y, fz, 0.06, 0.04, 0.06, MAT.handrail, false, false);
+      }
+      // Encostos de cabeça arredondados azul-marinho (como na foto 1!)
+      for (const hx of [2.55, 3.45, 4.32]) {
+        const hr = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.68, 12), MAT.sofaNavy);
+        hr.rotation.z = Math.PI / 2;
+        hr.position.set(toX(hx), y + 0.84, toZ(0.32));
+        hr.castShadow = true;
+        g.add(hr);
+      }
+      const hrChaise = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.68, 12), MAT.sofaNavy);
+      hrChaise.rotation.x = Math.PI / 2;
+      hrChaise.position.set(toX(1.74), y + 0.83, toZ(1.52));
+      hrChaise.castShadow = true;
+      g.add(hrChaise);
+      // Almofadas retangulares listradas azul/branco + almofadas florais (foto 1!)
+      addBox(g, 1.78, y + 0.45, 1.16, 0.12, 0.30, 0.64, MAT.pillowStriped, true, true);     // Almofada listrada na chaise
+      addBox(g, 2.68, y + 0.45, 0.36, 0.64, 0.30, 0.13, MAT.pillowStriped, true, true);     // Almofada listrada central
+      addBox(g, 2.25, y + 0.45, 0.72, 0.38, 0.14, 0.34, MAT.pillowStriped, true, true);     // Almofada solta no assento
+      addBox(g, 2.04, y + 0.45, 0.36, 0.44, 0.44, 0.14, MAT.pillowFloral, true, true);      // Almofada floral canto NW
+      addBox(g, 3.68, y + 0.45, 0.36, 0.46, 0.44, 0.14, MAT.pillowFloral, true, true);      // Almofada floral direita
 
-      // Rack off-white + TV grande + parede espelhada (parede da cozinha Z = 3.55, X = 1.65..3.95 — fotos 2 e 3!)
-      addBox(g, 1.68, y + 0.85, 3.49, 2.22, 1.72, 0.02, MAT.mirrorGlass, false, false);     // Espelho grande
-      addBox(g, 1.78, y, 3.52, 2.02, 0.54, 0.44, MAT.facadeWhite, true, true);              // Rack off-white
-      addBox(g, 2.52, y + 0.14, 3.50, 0.54, 0.28, 0.03, MAT.woodWarm, false, true);         // Gaveta central amadeirada
-      addBox(g, 2.05, y + 0.62, 3.68, 1.44, 0.82, 0.05, MAT.frame, true, false);            // Smart TV 65"
-      addBox(g, 2.30, y + 0.54, 3.66, 0.06, 0.08, 0.20, MAT.frame, false, false);
-      addBox(g, 3.20, y + 0.54, 3.66, 0.06, 0.08, 0.20, MAT.frame, false, false);
-      // Ventilador de coluna preto ao lado do rack (fotos 1, 3, 5)
-      const fanBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.04, 14), MAT.frame);
-      fanBase.position.set(toX(4.02), y + 0.02, toZ(3.75));
+      // Interruptor ao lado da porta social (parede Oeste X = 1.50, Z = 2.34)
+      addBox(g, 1.50, y + 1.12, 2.31, 0.015, 0.11, 0.075, MAT.facadeWhite, false, false);
+
+      // Quadro colorido de tulipas (parede Oeste, moldura clara) + quadro do farol costeiro (parede Norte, moldura dourada/madeira)
+      addBox(g, 1.50, y + 1.40, 0.72, 0.03, 0.62, 0.96, MAT.facadeWhite, false, false);
+      addBox(g, 1.52, y + 1.45, 0.77, 0.02, 0.52, 0.86, MAT.tulipArt, false, false);
+      addBox(g, 1.98, y + 1.38, 0.15, 0.68, 0.92, 0.035, MAT.woodWarm, false, false);
+      addBox(g, 2.04, y + 1.44, 0.175, 0.56, 0.80, 0.02, MAT.lighthouseArt, false, false);
+      addBox(g, 5.45, y + 1.40, 0.15, 0.58, 0.76, 0.03, MAT.woodWarm, false, false);
+      addBox(g, 5.50, y + 1.45, 0.17, 0.48, 0.66, 0.02, MAT.paintingBlue, false, false);
+
+      // === PAREDE ESPELHADA + RACK OFF-WHITE + SMART TV 65" (face da SALA da parede Z = 3.35, virados para o sofá em -Z!) ===
+      // Espelho grande colado na face Norte (Z = 3.335) da parede divisória da cozinha (X = 1.56..4.115, y = 0.84..2.47)
+      addBox(g, 1.56, y + 0.84, 3.332, 2.555, 1.63, 0.016, MAT.mirrorGlass, false, false);
+      // Rack off-white/creme encostado na parede da sala (X = 1.82..3.98, Z = 2.88..3.34, altura 0,54 m — fotos 1 e 2!)
+      addBox(g, 1.82, y + 0.50, 2.88, 2.16, 0.04, 0.46, MAT.rackCream, true, true);         // Tampo superior
+      addBox(g, 1.82, y + 0.03, 2.89, 2.16, 0.04, 0.45, MAT.rackCream, true, true);         // Base inferior
+      addBox(g, 1.88, y, 2.94, 2.04, 0.03, 0.36, MAT.tvBezel, false, true);                 // Rodapé recuado / pés
+      addBox(g, 1.82, y + 0.07, 3.32, 2.16, 0.43, 0.02, MAT.rackCream, false, true);        // Painel de fundo
+      addBox(g, 1.82, y + 0.07, 2.89, 0.035, 0.43, 0.44, MAT.rackCream, true, true);        // Lateral direita (lado porta)
+      addBox(g, 3.945, y + 0.07, 2.89, 0.035, 0.43, 0.44, MAT.rackCream, true, true);       // Lateral esquerda (lado ventilador)
+      addBox(g, 1.855, y + 0.36, 2.89, 2.09, 0.025, 0.43, MAT.rackCream, true, true);       // Prateleira horizontal do nicho superior
+      addBox(g, 2.52, y + 0.07, 2.89, 0.03, 0.29, 0.43, MAT.rackCream, true, true);         // Divisória interna direita
+      addBox(g, 3.25, y + 0.07, 2.89, 0.03, 0.29, 0.43, MAT.rackCream, true, true);         // Divisória interna esquerda
+      // Gaveta/porta central em madeira nogueira/imbuia com friso superior (X = 2.56..3.24)
+      addBox(g, 2.56, y + 0.075, 2.90, 0.68, 0.26, 0.03, MAT.rackWalnut, true, true);
+      // Decoração no nicho esquerdo (livros empilhados "PARIS" / "TRAVEL" + escultura branca — fotos 1 e 2!)
+      addBox(g, 3.58, y + 0.07, 2.94, 0.26, 0.045, 0.22, MAT.decorWhite, true, true);       // Livro base branco
+      addBox(g, 3.59, y + 0.115, 2.95, 0.24, 0.045, 0.20, MAT.bookCoverDark, true, true);   // Livro preto "PARIS"
+      addBox(g, 3.60, y + 0.16, 2.96, 0.22, 0.035, 0.18, MAT.decorWhite, true, true);       // Livro topo
+      const rackFig = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.11, 10), MAT.decorWhite);
+      rackFig.position.set(toX(3.71), y + 0.25, toZ(3.05));
+      g.add(rackFig);
+      // Vaso cerâmico branco no nicho direito (lado porta)
+      const rackVase = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.055, 0.13, 12), MAT.decorWhite);
+      rackVase.position.set(toX(2.04), y + 0.135, toZ(3.06));
+      g.add(rackVase);
+      // Controle remoto preto sobre o tampo do rack
+      addBox(g, 3.68, y + 0.54, 2.95, 0.045, 0.015, 0.16, MAT.tvBezel, false, false);
+
+      // Smart TV 65" sobre o rack (virada para o sofá em -Z!)
+      addBox(g, 2.16, y + 0.62, 3.09, 1.48, 0.84, 0.042, MAT.tvBezel, true, false);         // Moldura fina preta
+      addBox(g, 2.18, y + 0.64, 3.084, 1.44, 0.80, 0.01, MAT.tvScreen, false, false);       // Tela preta brilhante (-Z)
+      // Pés em V invertido pretos apoiados no tampo do rack (y = 0.54..0.63)
+      for (const lx of [2.36, 3.44]) {
+        const legFront = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.12, 0.028), MAT.tvBezel);
+        legFront.position.set(toX(lx), y + 0.585, toZ(3.04));
+        legFront.rotation.x = 0.68;
+        g.add(legFront);
+        const legBack = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.12, 0.028), MAT.tvBezel);
+        legBack.position.set(toX(lx), y + 0.585, toZ(3.18));
+        legBack.rotation.x = -0.68;
+        g.add(legBack);
+      }
+
+      // Ventilador de coluna preto ao lado esquerdo do rack (canto da parede, lado da sala — foto 2!)
+      const fanBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.04, 16), MAT.tvBezel);
+      fanBase.position.set(toX(4.12), y + 0.02, toZ(2.88));
       g.add(fanBase);
-      const fanPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.05, 8), MAT.frame);
-      fanPole.position.set(toX(4.02), y + 0.55, toZ(3.75));
+      const fanPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.04, 10), MAT.tvBezel);
+      fanPole.position.set(toX(4.12), y + 0.54, toZ(2.88));
       g.add(fanPole);
-      const fanHead = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.10, 16), MAT.frame);
+      const fanHead = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.10, 18), MAT.tvBezel);
       fanHead.rotation.x = Math.PI / 2;
-      fanHead.position.set(toX(4.02), y + 1.12, toZ(3.75));
+      fanHead.rotation.z = 0.25;
+      fanHead.position.set(toX(4.12), y + 1.10, toZ(2.88));
       g.add(fanHead);
 
-      // Mureta passa-pratos de blocos de vidro + tampo de granito preto + robô aspirador (X = 3.98, Z = 3.75..4.65 — fotos 1, 3, 6!)
-      addBox(g, 3.92, y, 3.72, 0.12, 1.04, 0.92, MAT.frostedGlass, false, false);
-      addBox(g, 3.84, y + 1.04, 3.68, 0.28, 0.035, 1.00, MAT.blackGranite, true, true);
-      const robotVac = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 16), MAT.frame);
-      robotVac.position.set(toX(4.24), y + 0.04, toZ(4.42));
-      g.add(robotVac);
+      // Mureta passa-pratos de blocos de vidro 4x5 com separadores 3D em rejunte branco + tampo de granito preto (X = 3.975..4.125, Z = 3.70..5.55 — foto!)
+      {
+        const gbZ0 = 3.70;
+        const gbLen = 0.94;
+        const gbH = 1.04;
+        const gbCols = 4;
+        const gbRows = 5;
+        const groutT = 0.018;    // Espessura do rejunte branco (1,8 cm)
+        const groutX = 3.992;
+        const groutD = 0.116;    // Profundidade do rejunte opaco
+        const blockX = 4.005;
+        const blockD = 0.090;    // Blocos de vidro levemente recuados dentro do rejunte
+        const cellW = (gbLen - groutT * (gbCols + 1)) / gbCols;
+        const cellH = (gbH - groutT * (gbRows + 1)) / gbRows;
 
-      // 2. SALA DE JANTAR (X = 4.90..6.80, Z = 3.45..5.35 — fotos 1, 5, 10!)
-      // Mesa de madeira entalhada + 6 cadeiras com encosto alto e assento azul-marinho
-      addBox(g, 5.10, y + 0.74, 3.55, 1.55, 0.06, 0.95, MAT.doorHoneyWood, true, true);
-      for (const [lx, lz] of [[5.18, 3.63], [6.57, 3.63], [5.18, 4.42], [6.57, 4.42]]) {
-        addBox(g, lx, y, lz, 0.07, 0.74, 0.07, MAT.doorDarkFrame, true, false);
-      }
-      for (const cx of [5.38, 6.18]) {
-        for (const [cz, dir] of [[3.28, 1], [4.62, -1]]) {
-          addBox(g, cx, y + 0.44, cz, 0.44, 0.06, 0.42, MAT.sofaNavy, true, true);
-          addBox(g, cx, y + 0.44, dir > 0 ? cz - 0.04 : cz + 0.38, 0.44, 0.56, 0.06, MAT.doorDarkFrame, true, true);
-          addBox(g, cx + 0.04, y, cz + 0.04, 0.05, 0.44, 0.05, MAT.doorDarkFrame, false, false);
-          addBox(g, cx + 0.35, y, cz + 0.04, 0.05, 0.44, 0.05, MAT.doorDarkFrame, false, false);
+        // Barras verticais de rejunte branco opaco (5 divisórias)
+        for (let c = 0; c <= gbCols; c++) {
+          const gz = gbZ0 + c * (cellW + groutT);
+          addBox(g, groutX, y, gz, groutD, gbH, groutT, MAT.groutWhite, true, true);
+        }
+        // Barras horizontais de rejunte branco opaco (6 divisórias)
+        for (let r = 0; r <= gbRows; r++) {
+          const gy = y + r * (cellH + groutT);
+          addBox(g, groutX, gy, gbZ0, groutD, groutT, gbLen, MAT.groutWhite, true, true);
+        }
+        // 20 blocos de vidro ondulados translúcidos individuais (4 colunas × 5 linhas)
+        for (let r = 0; r < gbRows; r++) {
+          for (let c = 0; c < gbCols; c++) {
+            const bz = gbZ0 + groutT + c * (cellW + groutT);
+            const by = y + groutT + r * (cellH + groutT);
+            addBox(g, blockX, by, bz, blockD, cellH, cellW, MAT.glassBlock, false, false);
+          }
         }
       }
-      // Aquário embutido iluminado na parede Sul do jantar (Z = 5.42, X = 4.88..5.86 — fotos 1 e 10!)
-      addBox(g, 4.84, y + 1.24, 5.38, 1.04, 0.58, 0.06, MAT.travertine, false, true);
-      addBox(g, 4.91, y + 1.31, 5.37, 0.90, 0.44, 0.04, MAT.aquariumGlow, false, false);
-      // Porta de correr de vidro jateado para o corredor dos quartos (X = 6.96, Z = 4.05..4.95 — foto 1!)
-      addBox(g, 6.96, y + 0.02, 4.02, 0.03, 2.12, 0.94, MAT.frostedGlass, false, false);
-      addBox(g, 6.94, y + 2.14, 3.96, 0.07, 0.07, 1.08, MAT.whiteMetal, false, false);
-      // Quadro de hortênsias ao lado da varanda (X = 6.96, Z = 2.45..3.40 — foto 5!)
-      addBox(g, 6.96, y + 1.36, 2.45, 0.03, 0.68, 0.94, MAT.travertine, false, false);
-      addBox(g, 6.95, y + 1.42, 2.51, 0.02, 0.56, 0.82, MAT.hydrangeaArt, false, false);
+      addBox(g, 3.91, y + 1.04, 3.68, 0.28, 0.035, 0.98, MAT.blackGranite, true, true);     // Tampo granito preto
+      addBox(g, 3.975, y, 4.64, 0.15, CEIL_H, 0.18, MAT.wallInt, true, true);               // Pilastra branca entre passa-pratos e porta
+      addBox(g, 3.975, y + 2.18, 3.70, 0.15, CEIL_H - 2.18, 1.85, MAT.wallInt, true, true); // Verga branca superior contínua
+      const robotVac = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 16), MAT.tvBezel);
+      robotVac.position.set(toX(4.32), y + 0.04, toZ(4.42));
+      g.add(robotVac);
+
+      // === TETO REBAIXADO COM GESSO ESCALONADO (SANCAS, MOLDURAS FRISADAS E SPOTS LED — fotos 1 e 2!) ===
+      {
+        const addGessoPoly = (pts, yBottom, h, mat = MAT.gessoWhite) => {
+          const shape = new THREE.Shape();
+          pts.forEach(([px, pz], idx) => {
+            const sx = toX(px);
+            const sy = -toZ(pz);
+            if (idx === 0) shape.moveTo(sx, sy);
+            else shape.lineTo(sx, sy);
+          });
+          shape.closePath();
+          const geom = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
+          const mesh = new THREE.Mesh(geom, mat);
+          mesh.rotation.x = -Math.PI / 2;
+          mesh.position.y = yBottom;
+          mesh.receiveShadow = true;
+          g.add(mesh);
+          return mesh;
+        };
+
+        const addSpotLed = (sx, sy, sz) => {
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.008, 16), MAT.whiteMetal);
+          rim.position.set(toX(sx), sy - 0.003, toZ(sz));
+          g.add(rim);
+          const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.010, 16), MAT.spotLedWarm);
+          bulb.position.set(toX(sx), sy - 0.006, toZ(sz));
+          g.add(bulb);
+        };
+
+        // 1. Forro liso superior (FrontSide voltado para BAIXO: sólido por dentro em 1ª pessoa e invisível de cima na vista Orbit!)
+        const ceilPlane = new THREE.Mesh(new THREE.PlaneGeometry(5.44, 5.42), MAT.gessoWhite);
+        ceilPlane.rotation.x = Math.PI / 2;
+        ceilPlane.position.set(toX(4.21), y + CEIL_H - 0.004, toZ(2.85));
+        g.add(ceilPlane);
+
+        // 2. Sanca / Moldura de gesso escalonada (4 degraus frisados) ao longo de todo o perímetro da Sala + Jantar
+        const tiers = [
+          { yOff: 2.605, h: 0.045, p: 0.24 },
+          { yOff: 2.565, h: 0.040, p: 0.18 },
+          { yOff: 2.530, h: 0.035, p: 0.13 },
+          { yOff: 2.495, h: 0.035, p: 0.08 },
+        ];
+        for (const t of tiers) {
+          const ty = y + t.yOff;
+          // Parede Sul da TV / Espelho (Z = 3.35, X = 1.50..4.12)
+          addBox(g, 1.50, ty, 3.35 - t.p, 2.62, t.h, t.p, MAT.gessoWhite, false, true);
+          // Parede Oeste sobre a porta social (X = 1.50, Z = 1.98..3.35)
+          addBox(g, 1.50, ty, 1.98, t.p, t.h, 1.37, MAT.gessoWhite, false, true);
+          // Parede Norte sobre a janela e até a varanda (Z = 0.15, X = 3.45..6.925)
+          addBox(g, 3.45, ty, 0.15, 3.475, t.h, t.p, MAT.gessoWhite, false, true);
+          // Parede Leste (X = 6.925, Z = 0.15..5.55)
+          addBox(g, 6.925 - t.p, ty, 0.15, t.p, t.h, 5.40, MAT.gessoWhite, false, true);
+          // Parede Sul do Jantar / Aquário (Z = 5.55, X = 4.12..6.925)
+          addBox(g, 4.12, ty, 5.55 - t.p, 2.805, t.h, t.p, MAT.gessoWhite, false, true);
+          // Contorno chanfrado superior ao redor do passa-pratos da cozinha (canto X = 4.12, Z = 3.35..5.55 — foto 2!)
+          addGessoPoly([
+            [3.98, 3.35 - t.p],
+            [4.12 + t.p * 0.6, 3.35 - t.p],
+            [4.12 + t.p + 0.42, 3.72],
+            [4.12 + t.p + 0.42, 4.78],
+            [4.12 + t.p, 5.10],
+            [4.12 + t.p, 5.55],
+            [3.98, 5.55],
+          ], ty, t.h);
+        }
+
+        // 3. Ilha / Rebaixo de gesso sobre o canto do Sofá e Quadros (foto 1: X = 1.50..3.52, Z = 0.15..1.98, com chanfro e 4 spots!)
+        const sofaSoffitBase = y + 2.39;
+        const sofaOuterPts = [
+          [1.50, 0.15],
+          [3.52, 0.15],
+          [3.52, 1.55],
+          [2.72, 1.98],
+          [1.50, 1.98],
+        ];
+        addGessoPoly(sofaOuterPts, sofaSoffitBase, CEIL_H - 2.39);
+        // Frisos escalonados externos na borda da ilha do sofá (como na foto 1!)
+        const sofaSteps = [
+          { yOff: 2.52, h: 0.045, d: 0.14 },
+          { yOff: 2.475, h: 0.045, d: 0.09 },
+          { yOff: 2.435, h: 0.040, d: 0.045 },
+        ];
+        for (const s of sofaSteps) {
+          addGessoPoly([
+            [1.50, 0.15],
+            [3.52 + s.d, 0.15],
+            [3.52 + s.d, 1.55 + s.d * 0.6],
+            [2.72 + s.d * 0.6, 1.98 + s.d],
+            [1.50, 1.98 + s.d],
+          ], y + s.yOff, s.h);
+        }
+        // 4 spots embutidos LED quentes na ilha sobre o sofá e os quadros (foto 1!)
+        for (const [sx, sz] of [[1.92, 0.62], [1.92, 1.48], [2.88, 0.62], [2.78, 1.42]]) {
+          addSpotLed(sx, sofaSoffitBase, sz);
+        }
+
+        // 4. Rebaixo chanfrado inferior sobre o passa-pratos de blocos de vidro com 2 spots embutidos (foto 2!)
+        const passSoffitBase = y + 2.34;
+        addGessoPoly([
+          [3.98, 3.60],
+          [4.42, 3.60],
+          [4.62, 3.84],
+          [4.62, 4.56],
+          [4.42, 4.78],
+          [3.98, 4.78],
+        ], passSoffitBase, 0.16);
+        for (const s of [{ yOff: 2.42, h: 0.04, d: 0.07 }, { yOff: 2.38, h: 0.04, d: 0.035 }]) {
+          addGessoPoly([
+            [3.98, 3.60 - s.d],
+            [4.42 + s.d * 0.7, 3.60 - s.d],
+            [4.62 + s.d, 3.84],
+            [4.62 + s.d, 4.56],
+            [4.42 + s.d * 0.7, 4.78 + s.d],
+            [3.98, 4.78 + s.d],
+          ], y + s.yOff, s.h);
+        }
+        addSpotLed(4.32, passSoffitBase, 3.98);
+        addSpotLed(4.32, passSoffitBase, 4.44);
+
+        // Spots adicionais no centro da sala e sobre a mesa de jantar
+        addSpotLed(3.25, y + CEIL_H - 0.004, 2.25);
+        addSpotLed(5.81, y + CEIL_H - 0.004, 3.46);
+
+        // Iluminação interna quente suave na sala do 102 para realçar o gesso, rack, TV e sofá
+        const livingLight = new THREE.PointLight('#fff0d8', 0.65, 7.5, 1.6);
+        livingLight.position.set(toX(3.05), y + 2.22, toZ(1.85));
+        g.add(livingLight);
+      }
+
+      // 2. SALA DE JANTAR (X = 5.34..6.28, Z = 2.48..4.44 — orientação Norte-Sul, com passagem livre até a porta de correr!)
+      // Mesa retangular de madeira entalhada (0,94 × 1,96 m) + 6 cadeiras com encosto alto e assento azul-marinho
+      addBox(g, 5.34, y + 0.74, 2.48, 0.94, 0.06, 1.96, MAT.doorHoneyWood, true, true);
+      for (const [lx, lz] of [[5.42, 2.56], [6.13, 2.56], [5.42, 4.29], [6.13, 4.29]]) {
+        addBox(g, lx, y, lz, 0.07, 0.74, 0.07, MAT.doorDarkFrame, true, false);
+      }
+      {
+        const addDiningChair = (cx, cz, face) => {
+          // face: 'E' (+X), 'W' (-X), 'S' (+Z), 'N' (-Z)
+          const cw = 0.42;
+          const cd = 0.42;
+          addBox(g, cx, y + 0.44, cz, cw, 0.06, cd, MAT.sofaNavy, true, true);
+          for (const [ox, oz] of [[0.03, 0.03], [cw - 0.08, 0.03], [0.03, cd - 0.08], [cw - 0.08, cd - 0.08]]) {
+            addBox(g, cx + ox, y, cz + oz, 0.045, 0.44, 0.045, MAT.doorDarkFrame, false, false);
+          }
+          if (face === 'E') {
+            addBox(g, cx - 0.03, y + 0.44, cz, 0.055, 0.58, cd, MAT.doorDarkFrame, true, true);
+          } else if (face === 'W') {
+            addBox(g, cx + cw - 0.025, y + 0.44, cz, 0.055, 0.58, cd, MAT.doorDarkFrame, true, true);
+          } else if (face === 'S') {
+            addBox(g, cx, y + 0.44, cz - 0.03, cw, 0.58, 0.055, MAT.doorDarkFrame, true, true);
+          } else {
+            addBox(g, cx, y + 0.44, cz + cd - 0.025, cw, 0.58, 0.055, MAT.doorDarkFrame, true, true);
+          }
+        };
+        // 2 cadeiras do lado Oeste + 2 do lado Leste (com corredor livre até a porta de vidro jateado)
+        addDiningChair(5.06, 2.82, 'E');
+        addDiningChair(5.06, 3.66, 'E');
+        addDiningChair(6.14, 2.82, 'W');
+        addDiningChair(6.14, 3.66, 'W');
+        // 2 cadeiras nas cabeceiras (Norte e Sul)
+        addDiningChair(5.60, 2.18, 'S');
+        addDiningChair(5.60, 4.34, 'N');
+      }
+      // === AQUÁRIO EMBUTIDO VAZADO E TRANSPARENTE NA PAREDE SUL DO JANTAR (Z = 5.55..5.70, X = 4.92..5.88 — fiel à foto!) ===
+      {
+        const aqX0 = 4.92;
+        const aqX1 = 5.88;
+        const aqW = aqX1 - aqX0; // 0.96 m
+        const aqY0 = y + 1.24;
+        const aqY1 = y + 1.72;
+        const aqH = 0.48;
+        const fT = 0.092; // Moldura larga escalonada bege/creme projetada à frente da parede (igual à foto!)
+
+        // Moldura escultórica em 3 degraus (borda externa + friso elevado + rebaixo interno) nos dois lados da parede!
+        for (const sideDir of [-1, 1]) {
+          // sideDir = -1: face da Sala (Z <= 5.55), sideDir = +1: face do Quarto (Z >= 5.70)
+          const zWall = sideDir < 0 ? 5.55 : 5.70;
+          const addFrameRing = (padOut, padIn, zOff, thick, mat) => {
+            const z0 = sideDir < 0 ? zWall - zOff - thick : zWall + zOff;
+            const totalW = aqW + padOut * 2;
+            const barH = padOut - padIn;
+            addBox(g, aqX0 - padOut, aqY0 - padOut, z0, totalW, barH, thick, mat, true, true);             // Base
+            addBox(g, aqX0 - padOut, aqY1 + padIn, z0, totalW, barH, thick, mat, true, true);              // Topo
+            addBox(g, aqX0 - padOut, aqY0 - padIn, z0, barH, aqH + padIn * 2, thick, mat, true, true);     // Esq
+            addBox(g, aqX1 + padIn, aqY0 - padIn, z0, barH, aqH + padIn * 2, thick, mat, true, true);      // Dir
+          };
+          // 1. Base externa larga da moldura (9,2 cm)
+          addFrameRing(fT, 0.015, 0.00, 0.028, MAT.aquariumFrameOuter);
+          // 2. Friso médio elevado (efeito moldura clássica)
+          addFrameRing(0.068, 0.028, 0.026, 0.016, MAT.aquariumFrameRidge);
+          // 3. Sulco/degrau interno mais escuro criando profundidade junto ao vidro
+          addFrameRing(0.028, 0.00, 0.010, 0.020, MAT.aquariumFrameGroove);
+        }
+
+        // Substrato fértil escuro na base do aquário + pedrinhas
+        addBox(g, aqX0, aqY0, 5.558, aqW, 0.055, 0.134, MAT.aquariumSubstrate, false, true);
+        for (const [px, pz, r] of [[5.08, 5.62, 0.024], [5.34, 5.64, 0.020], [5.58, 5.61, 0.026], [5.76, 5.63, 0.019]]) {
+          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), MAT.hallAccentGray);
+          rock.scale.set(1.3, 0.65, 1.0);
+          rock.position.set(toX(px), aqY0 + 0.06, toZ(pz));
+          g.add(rock);
+        }
+
+        // Luminária LED superior quente + filtro hang-on preto no canto superior direito (como na foto!)
+        addBox(g, aqX0 + 0.04, aqY1 - 0.018, 5.605, aqW - 0.08, 0.016, 0.04, MAT.spotLedWarm, false, false);
+        addBox(g, aqX0 + 0.04, aqY1 - 0.11, 5.58, 0.20, 0.09, 0.08, MAT.tvBezel, false, false);
+
+        // Plantas aquáticas 3D naturais em tufos verdes (esquerda, centro e direita — igual à foto!)
+        const plantClusters = [
+          { x: 5.02, z: 5.63, h: 0.26, mat: MAT.aquariumPlantMid },
+          { x: 5.10, z: 5.61, h: 0.22, mat: MAT.aquariumPlantLight },
+          { x: 5.28, z: 5.64, h: 0.20, mat: MAT.aquariumPlantDark },
+          { x: 5.40, z: 5.62, h: 0.24, mat: MAT.aquariumPlantMid },
+          { x: 5.50, z: 5.63, h: 0.19, mat: MAT.aquariumPlantLight },
+          { x: 5.66, z: 5.61, h: 0.27, mat: MAT.aquariumPlantLight },
+          { x: 5.76, z: 5.63, h: 0.23, mat: MAT.aquariumPlantMid },
+          { x: 5.82, z: 5.62, h: 0.18, mat: MAT.aquariumPlantDark },
+        ];
+        for (const pc of plantClusters) {
+          for (let b = -1; b <= 1; b++) {
+            const stem = new THREE.Mesh(new THREE.ConeGeometry(0.022, pc.h * (1 - Math.abs(b) * 0.18), 5), pc.mat);
+            stem.position.set(toX(pc.x + b * 0.024), aqY0 + 0.05 + (pc.h * (1 - Math.abs(b) * 0.18)) * 0.45, toZ(pc.z + b * 0.01));
+            stem.rotation.z = b * 0.18;
+            g.add(stem);
+          }
+        }
+
+        // 6 peixinhos coloridos 3D nadando dentro do aquário (laranja, neon azul e amarelo!)
+        const fishDefs = [
+          { mat: MAT.fishOrange, baseX: 5.22, baseY: aqY0 + 0.24, baseZ: 5.61, ampX: 0.22, speed: 0.48, phase: 0.0, scale: 1.05 },
+          { mat: MAT.fishOrange, baseX: 5.58, baseY: aqY0 + 0.31, baseZ: 5.64, ampX: 0.18, speed: 0.40, phase: 2.1, scale: 0.90 },
+          { mat: MAT.fishNeonBlue, baseX: 5.38, baseY: aqY0 + 0.20, baseZ: 5.60, ampX: 0.25, speed: 0.62, phase: 1.0, scale: 0.78 },
+          { mat: MAT.fishNeonBlue, baseX: 5.46, baseY: aqY0 + 0.22, baseZ: 5.63, ampX: 0.24, speed: 0.60, phase: 1.4, scale: 0.72 },
+          { mat: MAT.fishYellow, baseX: 5.64, baseY: aqY0 + 0.17, baseZ: 5.62, ampX: 0.17, speed: 0.52, phase: 3.6, scale: 0.85 },
+          { mat: MAT.fishYellow, baseX: 5.18, baseY: aqY0 + 0.34, baseZ: 5.63, ampX: 0.16, speed: 0.45, phase: 4.9, scale: 0.80 },
+        ];
+        for (const fd of fishDefs) {
+          const fishGrp = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.SphereGeometry(0.018 * fd.scale, 10, 8), fd.mat);
+          body.scale.set(1.7, 0.78, 0.45);
+          fishGrp.add(body);
+          const tail = new THREE.Mesh(new THREE.ConeGeometry(0.015 * fd.scale, 0.028 * fd.scale, 4), fd.mat);
+          tail.rotation.z = -Math.PI / 2;
+          tail.position.x = -0.032 * fd.scale;
+          fishGrp.add(tail);
+          fishGrp.position.set(toX(fd.baseX), fd.baseY, toZ(fd.baseZ));
+          g.add(fishGrp);
+          animatedFish.push({ group: fishGrp, tail, ...fd });
+        }
+
+        // Volume de água turquesa translúcida + vidros cristalinos frente e verso (100% vazado para o quarto!)
+        addBox(g, aqX0 + 0.005, aqY0 + 0.055, 5.565, aqW - 0.01, aqH - 0.08, 0.12, MAT.aquariumGlow, false, false);
+        addBox(g, aqX0, aqY0, 5.554, aqW, aqH, 0.006, MAT.aquariumGlass, false, false);
+        addBox(g, aqX0, aqY0, 5.690, aqW, aqH, 0.006, MAT.aquariumGlass, false, false);
+
+        // Quadrinhos decorativos ao redor do aquário (iguais à foto!):
+        // 1. Prato/placa oval floral com borda azul-marinho à esquerda do aquário (X = 6.18, y = 1.45)
+        const ovalPlaque = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.016, 24), [MAT.sofaNavy, MAT.plaqueOvalRose, MAT.plaqueOvalRose]);
+        ovalPlaque.rotation.x = Math.PI / 2;
+        ovalPlaque.scale.set(0.76, 1.0, 1.12);
+        ovalPlaque.position.set(toX(6.18), y + 1.45, toZ(5.54));
+        g.add(ovalPlaque);
+
+        // Helper para plaquinha cerâmica com topo chanfrado (formato tag)
+        const addTagPlaque = (px, py, pw, ph, mat) => {
+          const s = new THREE.Shape();
+          const hw = pw / 2;
+          const hh = ph / 2;
+          s.moveTo(-hw, -hh);
+          s.lineTo(hw, -hh);
+          s.lineTo(hw, hh - 0.028);
+          s.lineTo(hw - 0.032, hh);
+          s.lineTo(-hw + 0.032, hh);
+          s.lineTo(-hw, hh - 0.028);
+          s.closePath();
+          const geom = new THREE.ExtrudeGeometry(s, { depth: 0.014, bevelEnabled: false });
+          // Normaliza UVs de 0..1 para a textura encaixar perfeitamente na plaquinha!
+          const pos = geom.attributes.position;
+          const uvs = geom.attributes.uv;
+          for (let k = 0; k < pos.count; k++) {
+            uvs.setXY(k, (pos.getX(k) + hw) / pw, (pos.getY(k) + hh) / ph);
+          }
+          const mesh = new THREE.Mesh(geom, mat);
+          mesh.position.set(toX(px), py, toZ(5.536));
+          g.add(mesh);
+        };
+        // 2. Plaquinha superior com uvas roxas e flores rosadas (à direita do aquário: X = 4.62, y = 1.54)
+        addTagPlaque(4.62, y + 1.54, 0.13, 0.21, MAT.plaqueGrape);
+        // 3. Plaquinha inferior com topo verde escuro e flores claras (X = 4.38, y = 1.40)
+        addTagPlaque(4.38, y + 1.40, 0.14, 0.22, MAT.plaqueBlossom);
+      }
+      // === ARCO DA PASSAGEM SALA -> CORREDOR DOS QUARTOS (0,90 m, igual ao Apto 32!) + PORTA DE CORRER EM VIDRO JATEADO OPACO ===
+      {
+        // Arco superior na passagem (X = 6.925..7.075, Z = 4.65..5.55 — mesma largura de 0,90 m do Apto 32!)
+        const archShape = new THREE.Shape();
+        archShape.moveTo(0, 0);
+        archShape.absarc(0.45, 0, 0.45, Math.PI, 0, true);
+        archShape.lineTo(0.90, 0.72);
+        archShape.lineTo(0, 0.72);
+        archShape.closePath();
+        const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: 0.15, bevelEnabled: false, curveSegments: 24 });
+        const archMesh = new THREE.Mesh(archGeo, MAT.wallInt);
+        archMesh.rotation.y = -Math.PI / 2;
+        archMesh.position.set(toX(7.075), y + CEIL_H - 0.72, toZ(4.65));
+        archMesh.castShadow = true;
+        archMesh.receiveShadow = true;
+        g.add(archMesh);
+
+        // Trilho superior branco aparente instalado na face da sala (X = 6.855..6.925, Z = 3.68..5.54, y = 2.18..2.265)
+        addBox(g, 6.855, y + 2.18, 3.68, 0.070, 0.085, 1.86, MAT.whiteMetal, true, true);
+        // Folha de vidro temperado jateado opaco (esverdeado leitoso) correndo à frente da parede (X = 6.885, Z = 3.86..4.82 — parcialmente aberta como na foto!)
+        addBox(g, 6.885, y + 0.015, 3.86, 0.014, 2.165, 0.96, MAT.frostedDoorGlass, false, false);
+        // Puxador tubular vertical em aço inox escovado (em ambos os lados da folha de vidro)
+        const hBarIn = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.40, 12), MAT.handrail);
+        hBarIn.position.set(toX(6.855), y + 1.06, toZ(4.72));
+        g.add(hBarIn);
+        const hBarOut = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.40, 12), MAT.handrail);
+        hBarOut.position.set(toX(6.915), y + 1.06, toZ(4.72));
+        g.add(hBarOut);
+        for (const hy of [y + 0.92, y + 1.20]) {
+          const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 8), MAT.handrail);
+          stud.rotation.z = Math.PI / 2;
+          stud.position.set(toX(6.885), hy, toZ(4.72));
+          g.add(stud);
+        }
+      }
+      // Quadro de hortênsias ao lado da varanda (face da sala X = 6.895, Z = 2.48..3.42)
+      addBox(g, 6.895, y + 1.36, 2.48, 0.03, 0.68, 0.94, MAT.travertine, false, false);
+      addBox(g, 6.885, y + 1.42, 2.54, 0.02, 0.56, 0.82, MAT.hydrangeaArt, false, false);
 
       // 3. VARANDA FECHADA COM VIDRO (X = 7.08..9.12, Z = 0.15..2.22 — fotos 4 e 5!)
       // Piso amadeirado + mesa redonda bege com pé ripado + 4 cadeiras estofadas creme
@@ -1949,19 +2712,61 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
       addBox(g, 0.88, y + 0.18, 5.80, 0.46, 0.54, 0.03, MAT.frame, false, false);           // Vidro do forno
       addBox(g, 0.18, y, 5.72, 0.65, 0.84, 0.72, MAT.applianceWhite, true, true);
       addBox(g, 0.18, y + 0.84, 5.72, 0.68, 0.04, 0.74, MAT.blackGranite, true, true);
-      // Mesa redonda da cozinha com toalha xadrez verde + 3 cadeiras de madeira (X = 2.55, Z = 4.82 — fotos 7 e 8!)
-      const kTop = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.14, 18), MAT.checkeredGreen);
-      kTop.position.set(toX(2.55), y + 0.72, toZ(4.82));
-      kTop.castShadow = true;
-      g.add(kTop);
-      const kLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.18, 0.68, 10), MAT.doorDarkFrame);
-      kLeg.position.set(toX(2.55), y + 0.34, toZ(4.82));
-      g.add(kLeg);
-      for (const [cx, cz] of [[2.55, 5.38], [2.05, 4.55], [3.08, 4.72]]) {
-        addBox(g, cx - 0.19, y + 0.44, cz - 0.19, 0.38, 0.05, 0.38, MAT.doorHoneyWood, true, true);
-        addBox(g, cx - 0.19, y + 0.44, cz - 0.19, 0.38, 0.46, 0.05, MAT.doorDarkFrame, true, true);
-        addBox(g, cx - 0.16, y, cz - 0.16, 0.04, 0.44, 0.04, MAT.doorDarkFrame, false, false);
-        addBox(g, cx + 0.12, y, cz + 0.12, 0.04, 0.44, 0.04, MAT.doorDarkFrame, false, false);
+      // Mesa meia-lua encostada na parede Sul da cozinha (Z = 5.545, X = 2.68..3.76) com toalha xadrez verde + 3 cadeiras de madeira!
+      {
+        const hmX = 3.22;
+        const hmZ = 5.545;
+        const hmR = 0.54;
+        const hmShape = new THREE.Shape();
+        hmShape.absarc(toX(hmX), -toZ(hmZ), hmR, 0, Math.PI, false);
+        hmShape.closePath();
+        const hmGeom = new THREE.ExtrudeGeometry(hmShape, { depth: 0.22, bevelEnabled: false });
+        const hmTop = new THREE.Mesh(hmGeom, MAT.checkeredGreen);
+        hmTop.rotation.x = -Math.PI / 2;
+        hmTop.position.y = y + 0.54;
+        hmTop.castShadow = true;
+        hmTop.receiveShadow = true;
+        g.add(hmTop);
+        // Pés de madeira sob a mesa meia-lua
+        for (const [lx, lz] of [[hmX - 0.36, hmZ - 0.10], [hmX + 0.36, hmZ - 0.10], [hmX, hmZ - 0.40]]) {
+          addBox(g, lx - 0.025, y, lz - 0.025, 0.05, 0.56, 0.05, MAT.doorDarkFrame, true, false);
+        }
+        // 3 cadeiras de madeira com encosto ripado ao redor da borda curva (Oeste, Norte e Leste)
+        const addKitchenChair = (cx, cz, face) => {
+          const cw = 0.38;
+          const cd = 0.38;
+          const x0 = cx - cw / 2;
+          const z0 = cz - cd / 2;
+          addBox(g, x0, y + 0.44, z0, cw, 0.045, cd, MAT.doorHoneyWood, true, true);
+          for (const [ox, oz] of [[0.03, 0.03], [cw - 0.07, 0.03], [0.03, cd - 0.07], [cw - 0.07, cd - 0.07]]) {
+            addBox(g, x0 + ox, y, z0 + oz, 0.04, 0.44, 0.04, MAT.doorDarkFrame, false, false);
+          }
+          if (face === 'E') {
+            addBox(g, x0, y + 0.86, z0, 0.045, 0.06, cd, MAT.doorDarkFrame, true, true);
+            for (const sz of [0.03, 0.13, 0.23, 0.33]) {
+              addBox(g, x0 + 0.01, y + 0.48, z0 + sz, 0.025, 0.38, 0.025, MAT.doorDarkFrame, false, false);
+            }
+          } else if (face === 'W') {
+            addBox(g, x0 + cw - 0.045, y + 0.86, z0, 0.045, 0.06, cd, MAT.doorDarkFrame, true, true);
+            for (const sz of [0.03, 0.13, 0.23, 0.33]) {
+              addBox(g, x0 + cw - 0.035, y + 0.48, z0 + sz, 0.025, 0.38, 0.025, MAT.doorDarkFrame, false, false);
+            }
+          } else {
+            // face === 'S' (encosto no lado Norte -Z)
+            addBox(g, x0, y + 0.86, z0, cw, 0.06, 0.045, MAT.doorDarkFrame, true, true);
+            for (const sx of [0.03, 0.13, 0.23, 0.33]) {
+              addBox(g, x0 + sx, y + 0.48, z0 + 0.01, 0.025, 0.38, 0.025, MAT.doorDarkFrame, false, false);
+            }
+          }
+        };
+        addKitchenChair(2.58, 5.26, 'E');   // Cadeira esquerda (Oeste)
+        addKitchenChair(3.22, 4.78, 'S');   // Cadeira frontal (Norte)
+        addKitchenChair(3.84, 5.26, 'W');   // Cadeira direita (Leste)
+
+        // Interfone branco na parede Sul da cozinha sobre a mesa meia-lua (como na foto!)
+        addBox(g, 3.24, y + 1.32, 5.515, 0.08, 0.20, 0.035, MAT.applianceWhite, false, true);
+        // Plafon LED quadrado branco no teto da cozinha
+        addBox(g, 2.20, y + CEIL_H - 0.025, 4.40, 0.28, 0.02, 0.28, MAT.spotLedWarm, false, false);
       }
       // Máquina de lavar branca na Área de Serviço (foto 9!)
       addBox(g, 0.22, y, 6.82, 0.62, 0.92, 0.62, MAT.applianceWhite, true, true);
@@ -2067,6 +2872,21 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
 
   applyVisibility();
 
+  let fishTime = 0;
+  function update(dt) {
+    if (!layerVisible[4] || animatedFish.length === 0) return;
+    fishTime += dt;
+    for (const f of animatedFish) {
+      const ang = fishTime * f.speed + f.phase;
+      const offsetX = Math.sin(ang) * f.ampX;
+      const velX = Math.cos(ang);
+      f.group.position.x = toX(f.baseX + offsetX);
+      f.group.position.y = f.baseY + Math.sin(ang * 2.3) * 0.018;
+      f.group.rotation.y = velX >= 0 ? 0 : Math.PI;
+      f.tail.rotation.y = Math.sin(fishTime * 9.5 + f.phase) * 0.35;
+    }
+  }
+
   // === FÍSICA DE ESCADA EM U (PERCORRE OS 7 PAVIMENTOS DO TÉRREO 32 ATÉ O 3º ANDAR 301/302) ===
   // Retorna { targetY, floorIndex, onStairs } para a posição em planta (mx, mz) e altura atual currentY
   function sampleStairPhysics(mx, mz, currentY) {
@@ -2129,5 +2949,6 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     getLayerState,
     isFullBuildingActive,
     sampleStairPhysics,
+    update,
   };
 }

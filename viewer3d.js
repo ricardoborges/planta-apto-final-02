@@ -12,7 +12,7 @@ import {
 } from './plan-data.js?v=2';
 import { createApartmentCat, createSofaSchedule } from './cat3d.js?v=7';
 import { buildSurroundings3D } from './surroundings3d.js?v=12';
-import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=37';
+import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=38';
 
 const CEILING_H = 2.65;
 const DOOR_H = 2.10;
@@ -1087,6 +1087,7 @@ officeFanGroup.position.set(toX(9.72), CEILING_H, toZ(7.18));
 groups.ceiling.add(officeFanGroup);
 
 const colliders = [];
+const wallColliders = []; // Colisores somente de paredes e janelas (reutilizados em todos os andares de apartamentos, deixando todas as portas livres!)
 
 // === HELPERS DE REVESTIMENTO CERÂMICO DA COZINHA (PASTILHA BRANCA + LISTELO) ===
 function addKitchenTilePanel(x, yBottom, z, w, h, d) {
@@ -1320,12 +1321,14 @@ for (const w of WALLS) {
     addBox(groups.ceiling, w.x - 0.02, CEILING_H - 0.06, w.y - 0.02, w.w + 0.04, 0.06, w.h + 0.04, MAT.molding, false, false);
   }
 
-  colliders.push({
+  const wallBox = {
     minX: w.x - 0.13,
     maxX: w.x + w.w + 0.13,
     minZ: w.y - 0.13,
     maxZ: w.y + w.h + 0.13,
-  });
+  };
+  colliders.push(wallBox);
+  wallColliders.push(wallBox);
 }
 
 for (const p of PILLARS) {
@@ -1341,12 +1344,14 @@ for (const win of WINDOWS) {
   if (sill > 0.02) {
     addBox(groups.structure, win.x, 0, win.y, win.w, sill, win.h, MAT.wall, true, true);
     addBox(groups.structure, win.x - 0.008, 0, win.y - 0.008, win.w + 0.016, 0.08, win.h + 0.016, MAT.baseboard, false, true);
-    colliders.push({
+    const winBox = {
       minX: win.x - 0.13,
       maxX: win.x + win.w + 0.13,
       minZ: win.y - 0.13,
       maxZ: win.y + win.h + 0.13,
-    });
+    };
+    colliders.push(winBox);
+    wallColliders.push(winBox);
   }
 
   if (CEILING_H - topY > 0.02) {
@@ -2701,33 +2706,94 @@ function isBlocked(worldX, worldZ) {
     return false;
   }
 
-  // Passagem da porta social (Living <-> Hall/Escada, Z = 2.50..3.22, X = 1.20..1.68)
-  if (mx >= 1.20 && mx <= 1.68 && mz >= 2.50 && mz <= 3.22) {
+  // Passagem das portas sociais (Living <-> Hall/Escada: Final 02 em +X e Final 01 em -X, Z = 2.50..3.22)
+  if ((mx >= 1.20 && mx <= 1.68 || (playerFloorY >= 0.90 && mx <= -1.20 && mx >= -1.68)) && mz >= 2.50 && mz <= 3.22) {
     return false;
   }
 
-  // Nos andares acima do Térreo (playerFloorY >= 0.90): permite caminhar pelo Salão de Festas, Playground, Garagem, Depósito e demais andares!
+  // Passagem das portas de serviço (Hall <-> Cozinha: Final 02 em +X em todos os aptos; Final 01 em -X nos andares 101–301)
+  const fIdxCur = Math.round(playerFloorY / FLOOR_H);
+  if (mz >= 3.18 && mz <= 3.62 && ((mx >= 0.34 && mx <= 0.96) || (fIdxCur >= 4 && mx <= -0.34 && mx >= -0.96))) {
+    return false;
+  }
+
+  // Helper: testa lista de AABBs
+  const hitsBoxes = (boxes, ax, az) => {
+    for (const c of boxes) {
+      if (ax > c.minX && ax < c.maxX && az > c.minZ && az < c.maxZ) return true;
+    }
+    return false;
+  };
+
+  // Helper: testa colisão contra todas as paredes/janelas da planta do apartamento (portas ficam 100% livres!)
+  const hitsAptWalls = (ax, az) => {
+    if (hitsBoxes(wallColliders, ax, az)) return true;
+    // Mureta/parede entre Living e Cozinha (X = 3.975..4.125, Z = 3.70..4.80), deixando a porta da cozinha (Z = 4.82..5.55) livre!
+    if (ax > 3.85 && ax < 4.25 && az > 3.60 && az < 4.84) return true;
+    return false;
+  };
+
+  // Colisores das paredes internas do Pavimento 3 (Salão de Festas, Bar, Banheiros, Hall, Portaria e Playground) — todas as portas/arcos/portões ficam livres!
+  const pad3 = 0.13;
+  const floor3Walls = [
+    // Parede frontal da Portaria (X = -13.38..-13.22) — porta dupla Blindex Z = 3.25..5.65 livre!
+    { minX: -13.38 - pad3, maxX: -13.22 + pad3, minZ: 2.25 - pad3, maxZ: 3.25 + pad3 },
+    { minX: -13.38 - pad3, maxX: -13.22 + pad3, minZ: 5.65 - pad3, maxZ: 8.80 + pad3 },
+    // Parede transversal Play/Portaria × Hall/Salão (X = -5.15..-4.99) — portão de madeira Z = 1.65..3.85 livre!
+    { minX: -5.15 - pad3, maxX: -4.99 + pad3, minZ: 0.08 - pad3, maxZ: 1.65 + pad3 },
+    { minX: -5.15 - pad3, maxX: -4.99 + pad3, minZ: 3.85 - pad3, maxZ: 8.66 + pad3 },
+    // Parede longitudinal central separando Salão × Hall / Acesso Escada (Z = 4.42..4.58, X = -5.15..+1.50)
+    { minX: -5.15 - pad3, maxX: 1.50 + pad3, minZ: 4.42 - pad3, maxZ: 4.58 + pad3 },
+    // Parede do Arco entre Hall e Acesso Escada (X = -1.50..-1.35) — vão do arco Z = 2.91..3.99 livre!
+    { minX: -1.50 - pad3, maxX: -1.35 + pad3, minZ: 0.15 - pad3, maxZ: 2.91 + pad3 },
+    { minX: -1.50 - pad3, maxX: -1.35 + pad3, minZ: 3.99 - pad3, maxZ: 4.42 + pad3 },
+    // Parede Leste da Caixa de Escada (X = 1.35..1.50, Z = 0.15..2.45) — passagem para o Salão Z = 2.45..4.42 livre!
+    { minX: 1.35 - pad3, maxX: 1.50 + pad3, minZ: 0.15 - pad3, maxZ: 2.45 + pad3 },
+    // Balcão de Bar em L do Salão (X = -1.25..+1.38, Z = 5.52..8.64)
+    { minX: 1.07 - pad3, maxX: 1.41 + pad3, minZ: 5.50 - pad3, maxZ: 8.66 + pad3 },
+    { minX: -1.28 - pad3, maxX: 1.38 + pad3, minZ: 5.50 - pad3, maxZ: 5.84 + pad3 },
+    // Parede da Cozinha atrás do bar (X = -0.48..-0.32, Z = 5.65..8.64)
+    { minX: -0.48 - pad3, maxX: -0.32 + pad3, minZ: 5.65 - pad3, maxZ: 8.64 + pad3 },
+    // Parede do corredor dos Banheiros (Z = 5.65..5.81) — portas dos 2 banheiros (-2.05..-1.25 e -4.25..-3.45) livres!
+    { minX: -1.25 - pad3, maxX: -0.32 + pad3, minZ: 5.65 - pad3, maxZ: 5.81 + pad3 },
+    { minX: -3.45 - pad3, maxX: -2.05 + pad3, minZ: 5.65 - pad3, maxZ: 5.81 + pad3 },
+    { minX: -5.15 - pad3, maxX: -4.25 + pad3, minZ: 5.65 - pad3, maxZ: 5.81 + pad3 },
+  ];
+
+  // Nos andares acima do Térreo (playerFloorY >= 0.90): aplica física de paredes reais em todos os andares (portas livres!)
   if (playerFloorY >= 0.90) {
-    const fIdx = Math.round(playerFloorY / FLOOR_H);
-    // Salão de Festas + Playground + Pontilhão (andar 3): amplo e aberto seguindo o recorte das varandas
+    const fIdx = fIdxCur;
+    // Salão de Festas + Playground + Pontilhão (andar 3)
     if (fIdx === 3) {
-      // Permite atravessar o Pontilhão até a rua (X = -18.4..-13.15, Z = 3.25..5.65)
-      if (mx >= -18.40 && mx <= -13.15 && mz >= 3.25 && mz <= 5.65) return false;
+      // Permite atravessar o Pontilhão até a rua (X = -18.4..-13.15, Z = 3.38..5.52)
+      if (mx >= -18.40 && mx <= -13.15 && mz >= 3.38 && mz <= 5.52) return false;
       if (mx < -13.15 || mx > 13.15 || mz < 0.25 || mz > 8.50) return true;
       if ((mx > 8.95 || mx < -8.95) && mz < 2.40) return true;
-      return false;
+      return hitsBoxes(floor3Walls, mx, mz);
     }
-    // 1º Subsolo / Garagem ampliada (andar 2): X = -18.25..-5.20, Z = -3.80..12.20
+    // 1º Subsolo (andar 2): Garagem aberta no lado -X, Apto 12 completo com paredes no lado +X
     if (fIdx === 2) {
       if (mx >= -18.25 && mx <= -5.20 && mz >= -3.80 && mz <= 12.20) return false;
       if (mx < -5.20 || mx > 13.15 || mz < 0.25 || mz > 8.55) return true;
       if (mx > 8.95 && mz < 2.40) return true;
+      if (mx >= 0) return hitsAptWalls(mx, mz);
+      if (mx < -1.24 && mx > -1.62 && mz < 2.48) return true;
       return false;
     }
-    // Demais andares (22/Depósito, 101–302): limites externos do prédio
+    // 2º Subsolo (andar 1): Depósito aberto no lado -X, Apto 22 completo com paredes no lado +X
+    if (fIdx === 1) {
+      if (mx < -13.15 || mx > 13.15 || mz < 0.25 || mz > 8.55) return true;
+      if ((mx > 8.95 || mx < -8.95) && mz < 2.40) return true;
+      if (mx >= 0) return hitsAptWalls(mx, mz);
+      if (mx < -1.24 && mx > -1.62 && mz < 2.48) return true;
+      // Parede Sul do Hall fechando o Depósito (Z = 3.30, X = -1.50..0.00)
+      if (mx >= -1.62 && mx <= 0.13 && mz >= 3.17 && mz <= 3.57) return true;
+      return false;
+    }
+    // 1º, 2º e 3º Andares (Aptos 101/102, 201/202, 301/302): paredes sólidas em ambos os lados (+X e -X espelhado) com todas as portas livres!
     if (mx < -13.15 || mx > 13.15 || mz < 0.25 || mz > 8.55) return true;
     if ((mx > 8.95 || mx < -8.95) && mz < 2.40) return true;
-    return false;
+    return hitsAptWalls(Math.abs(mx), mz);
   }
 
   // Térreo (Apto 32): mantém todos os colisores detalhados de paredes e móveis
@@ -3323,6 +3389,7 @@ const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
+  fullBuilding.update?.(dt);
   const fanBlades = officeFanGroup.getObjectByName('blades');
   if (fanBlades && groups.ceiling.visible) {
     fanBlades.rotation.y += dt * 1.1;
