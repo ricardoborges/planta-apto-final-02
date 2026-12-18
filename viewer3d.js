@@ -10,9 +10,9 @@ import {
   WINDOWS,
   CLOSETS,
 } from './plan-data.js?v=2';
-import { createApartmentCat, createSofaSchedule } from './cat3d.js?v=6';
+import { createApartmentCat, createSofaSchedule } from './cat3d.js?v=7';
 import { buildSurroundings3D } from './surroundings3d.js?v=8';
-import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=32';
+import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=36';
 
 const CEILING_H = 2.65;
 const DOOR_H = 2.10;
@@ -2396,8 +2396,8 @@ function buildFurniture3D() {
 }
 buildFurniture3D();
 
-// === 7B. DOIS GATOS DOMÉSTICOS 3D (TIGRADO + RAJADO E BRANCO, ROTEIRO ALTERNADO 10s NO SOFÁ) ===
-const sofaSchedule = createSofaSchedule(2);
+// === 7B. TRÊS GATOS DOMÉSTICOS 3D (TIGRADO + RAJADO E BRANCO + FILHOTE BRANCO DE OLHO AZUL) ===
+const sofaSchedule = createSofaSchedule(3);
 const apartmentCats = [
   createApartmentCat({
     toX,
@@ -2424,6 +2424,19 @@ const apartmentCats = [
     catIndex: 1,
     sofaSchedule,
     initialStrollStops: 1, // Gato 2 passeia primeiro e assume o sofá assim que o Gato 1 descer
+  }),
+  createApartmentCat({
+    toX,
+    toZ,
+    initialCoat: 'white_kitten',
+    startNode: 'living_center',
+    startHeading: 1.15,
+    cruiseSpeed: 0.72,
+    catName: 'Branco (Filhote)',
+    scale: 0.66, // Filhote menorzinho e mais ágil!
+    catIndex: 2,
+    sofaSchedule,
+    initialStrollStops: 2,
   }),
 ];
 for (const c of apartmentCats) groups.cat.add(c.root);
@@ -3121,14 +3134,16 @@ if (btnFullBuilding) {
 
 syncFloorUI();
 
-// Controles interativos dos 2 gatos
+// Controles interativos dos 3 gatos
 const catStatusEls = [
   document.getElementById('cat-status-0'),
   document.getElementById('cat-status-1'),
+  document.getElementById('cat-status-2'),
 ];
 const btnFollowCatEls = [
   document.getElementById('btn-follow-cat-0'),
   document.getElementById('btn-follow-cat-1'),
+  document.getElementById('btn-follow-cat-2'),
 ];
 const catToastEl = document.getElementById('cat-toast');
 let catToastTimer = null;
