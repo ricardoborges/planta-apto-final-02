@@ -162,6 +162,109 @@ function makeMarbleStairTexture() {
   return tex;
 }
 
+function makeRibbedPolycarbTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f2f5f8';
+  ctx.fillRect(0, 0, 256, 256);
+  // Alvéolos finos longitudinais do policarbonato branco translúcido (Fotos 1 e 2!)
+  for (let x = 0; x < 256; x += 6) {
+    ctx.fillStyle = 'rgba(180, 192, 204, 0.34)';
+    ctx.fillRect(x, 0, 2, 256);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeDarkAwningTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  // Cobertura cinza-chumbo/grafite translúcida com juntas metálicas (Foto 1 — lado Norte do Pontilhão!)
+  const g = ctx.createLinearGradient(0, 0, 512, 512);
+  g.addColorStop(0, '#5a6068');
+  g.addColorStop(0.5, '#474c54');
+  g.addColorStop(1, '#616870');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+  // Alvéolos finos + frisos de junção entre chapas
+  for (let y = 0; y < 512; y += 8) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+    ctx.fillRect(0, y, 512, 2);
+  }
+  for (const sy of [128, 256, 384]) {
+    ctx.fillStyle = '#8b939c';
+    ctx.fillRect(0, sy - 3, 512, 6);
+    ctx.fillStyle = 'rgba(20, 24, 28, 0.35)';
+    ctx.fillRect(0, sy + 3, 512, 3);
+  }
+  for (const sx of [170, 340]) {
+    ctx.fillStyle = 'rgba(165, 172, 180, 0.55)';
+    ctx.fillRect(sx - 2, 0, 4, 512);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeBeigeColonialTileTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  // Telha colonial PVC/fibrocimento bege-areia com degraus horizontais (Foto 2 — lado Sul do Pontilhão!)
+  ctx.fillStyle = '#d7c29e';
+  ctx.fillRect(0, 0, 256, 256);
+  const rows = 8;
+  const rh = 256 / rows;
+  for (let r = 0; r < rows; r++) {
+    const grad = ctx.createLinearGradient(0, r * rh, 0, (r + 1) * rh);
+    grad.addColorStop(0, '#e2cfa9');
+    grad.addColorStop(0.82, '#cfb790');
+    grad.addColorStop(1, '#9f8764');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, r * rh, 256, rh);
+    ctx.fillStyle = 'rgba(84, 62, 38, 0.34)';
+    ctx.fillRect(0, (r + 1) * rh - 3, 256, 3);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeArtificialTurfTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#245830';
+  ctx.fillRect(0, 0, 128, 128);
+  let s = 3319;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  for (let i = 0; i < 1800; i++) {
+    const v = Math.floor((rand() - 0.5) * 28);
+    ctx.fillStyle = `rgb(${36 + v}, ${88 + v}, ${48 + Math.floor(v * 0.6)})`;
+    ctx.fillRect(rand() * 128, rand() * 128, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(5, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
   const root = new THREE.Group();
   root.name = 'full-building-3d';
@@ -170,6 +273,10 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
   const balconyTileTex = makeBalconyFacadeTileTexture();
   const porcelainPlayTex = makePorcelainPlayTexture();
   const marbleStairTex = makeMarbleStairTexture();
+  const polycarbTex = makeRibbedPolycarbTexture();
+  const darkAwningTex = makeDarkAwningTexture();
+  const beigeColonialTex = makeBeigeColonialTileTexture();
+  const turfTex = makeArtificialTurfTexture();
 
   const MAT = {
     facadeWhite: new THREE.MeshStandardMaterial({ color: '#f2f0ea', roughness: 0.80 }),
@@ -182,7 +289,13 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     floorBalcony: new THREE.MeshStandardMaterial({ color: '#c9b8a1', roughness: 0.78 }),
     floorGarage: new THREE.MeshStandardMaterial({ color: '#8f9396', roughness: 0.92 }),
     floorPlay: new THREE.MeshStandardMaterial({ map: porcelainPlayTex, roughness: 0.38, metalness: 0.04 }),
-    polycarbonate: new THREE.MeshStandardMaterial({ color: '#f2f6fa', roughness: 0.25, transparent: true, opacity: 0.52, side: THREE.DoubleSide }),
+    polycarbonate: new THREE.MeshStandardMaterial({ map: polycarbTex, color: '#f4f7fa', roughness: 0.24, transparent: true, opacity: 0.72, side: THREE.DoubleSide }),
+    darkGarageAwning: new THREE.MeshStandardMaterial({ map: darkAwningTex, roughness: 0.36, metalness: 0.22, side: THREE.DoubleSide }),
+    beigeColonialRoof: new THREE.MeshStandardMaterial({ map: beigeColonialTex, roughness: 0.54, metalness: 0.06, side: THREE.DoubleSide }),
+    artificialTurf: new THREE.MeshStandardMaterial({ map: turfTex, roughness: 0.94 }),
+    urnWhite: new THREE.MeshStandardMaterial({ color: '#e6e3da', roughness: 0.80 }),
+    snakePlantGreen: new THREE.MeshStandardMaterial({ color: '#4d7a3c', roughness: 0.72 }),
+    dracaenaRed: new THREE.MeshStandardMaterial({ color: '#6b362e', roughness: 0.78 }),
     frostedGlass: new THREE.MeshStandardMaterial({ color: '#dce4ea', roughness: 0.55, transparent: true, opacity: 0.78, side: THREE.DoubleSide }),
     alumFrame: new THREE.MeshStandardMaterial({ color: '#b8bdc2', roughness: 0.40, metalness: 0.55 }),
     darkWoodGate: new THREE.MeshStandardMaterial({ color: '#4a2c1d', roughness: 0.68 }),
@@ -948,6 +1061,9 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     addBox(g, -18.50, y, -4.00, 0.22, CEIL_H, 12.80, MAT.facadeWhite, true, true);
     // Muretas perimetrais da garagem (Norte em Z = -4.00 e Sul em Z = 12.34)
     addBox(g, -18.50, y, -4.00, 13.30, 1.15, 0.16, MAT.facadeWhite, true, true);
+    // Faixa cinza inferior + listra amarela de segurança na parede interna Norte da garagem (Foto 1!)
+    addBox(g, -18.30, y + 0.02, -3.83, 12.90, 0.80, 0.02, MAT.floorGarage, false, true);
+    addBox(g, -18.30, y + 0.82, -3.83, 12.90, 0.14, 0.02, MAT.safetyYellow, false, false);
     addBox(g, -13.425, y, 12.34, 8.225, 1.15, 0.16, MAT.facadeWhite, true, true);
     // Fechamento traseiro da garagem em X = -5.20 (muretas nos recuos + parede com acesso ao hall da escada)
     addBox(g, -5.36, y, -4.00, 0.16, 1.15, 4.00, MAT.facadeWhite, true, true);
@@ -1167,10 +1283,15 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
       openLeaf.add(yBar);
       g.add(openLeaf);
     }
-    // Janela vertical estreita à esquerda da porta (Z = 7.25..8.00 — fotos play1, play8)
+    // Janela vertical estreita à esquerda da porta (Z = 7.25..8.00 — fotos play1, play8 e Foto 2!)
     addBox(g, -13.34, y + 0.02, 7.25, 0.06, 2.55, 0.75, MAT.glass, false, false);
     addBox(g, -13.36, y + 1.02, 7.25, 0.09, 0.07, 0.75, MAT.alumFrame, false, false);
     addBox(g, -13.36, y + 2.52, 7.25, 0.09, 0.07, 0.75, MAT.alumFrame, false, false);
+    // Revestimento externo em pastilha caramelo-marrom na fachada da Portaria (entre os pilares brancos e sobre a porta — Fotos 1 e 2!)
+    addBox(g, -13.43, y, 5.85, 0.055, CEIL_H, 1.25, MAT.facadeBrown, false, true);           // Painel marrom entre porta e janela
+    addBox(g, -13.43, y + 2.44, 3.25, 0.055, CEIL_H - 2.44, 2.40, MAT.facadeBrown, false, true); // Verga em pastilha sobre porta Blindex
+    addBox(g, -13.43, y, 7.10, 0.06, CEIL_H, 0.16, MAT.facadeWhite, false, true);            // Friso branco vertical à esquerda da janela
+    addBox(g, -13.43, y, 8.00, 0.06, CEIL_H, 0.80, MAT.facadeWhite, false, true);            // Pilar branco da quina Sul (Foto 2!)
 
     // 2. Fechamento Norte do Play/Portaria (parede fechada em Z = 2.25 + recuo envidraçado com mureta e floreira — fotos play1, play2, play3)
     addBox(g, -13.35, y, 2.22, 4.20, CEIL_H, 0.16, MAT.facadeWhite, true, true); // Parede direita de play1 (X = -13.35..-9.15)
@@ -1431,7 +1552,7 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
       addBox(g, -5.21, y + 1.53, qz + 0.05, 0.03, qh - 0.10, qw - 0.10, MAT.paintingBlue, false, false);
     }
 
-    // === PONTILHÃO DE ACESSO À RUA (R. Mons. Gaspar Sadoc -> Portaria, Z = 3.10..5.80 — fotos play1, play7, play8!) ===
+    // === PONTILHÃO DE ACESSO À RUA (R. Mons. Gaspar Sadoc -> Portaria, Z = 3.10..5.80 — fotos play1, play7, play8 e fotos reais do Pontilhão!) ===
     addBox(g, -18.55, y - 0.18, 3.10, 5.20, 0.18, 2.70, MAT.slabTop, true, true);
     addBox(g, -18.50, y + 0.01, 3.24, 5.15, 0.02, 2.42, MAT.floorPlay, false, true);
     // Capacho na saída externa da porta Blindex (foto play7)
@@ -1442,19 +1563,175 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     // Muretas laterais fechadas de alvenaria creme (h = 0.90 m — fotos play7, play8!)
     addBox(g, -18.50, y, 3.10, 5.12, 0.90, 0.16, MAT.facadeWhite, true, true);
     addBox(g, -18.50, y, 5.64, 5.12, 0.90, 0.16, MAT.facadeWhite, true, true);
-    // Cobertura em pérgola metálica branca + policarbonato translúcido (fotos play1, play7, play8!)
+
+    // Abas laterais externas do pontilhão com faixa de GRAMA SINTÉTICA verde-escura + borda de concreto (Fotos 1 e 2!)
+    // Lado Norte (Z = 2.48..3.10) e Lado Sul (Z = 5.80..6.42)
+    addBox(g, -18.52, y - 0.16, 2.48, 5.14, 0.16, 0.62, MAT.slabTop, true, true);
+    addBox(g, -18.50, y, 2.62, 5.10, 0.025, 0.48, MAT.artificialTurf, false, true);
+    addBox(g, -18.52, y - 0.16, 5.80, 5.14, 0.16, 0.62, MAT.slabTop, true, true);
+    addBox(g, -18.50, y, 5.80, 5.10, 0.025, 0.48, MAT.artificialTurf, false, true);
+
+    // Vasos taça brancos canelados com Espada-de-São-Jorge / dracena nas abas de grama sintética e no pontilhão (Fotos 1 e 2!)
+    const addSculptedUrn = (ux, uz, plantKind = 'snake', scale = 1.0) => {
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * scale, 0.18 * scale, 0.14 * scale, 12), MAT.urnWhite);
+      ped.position.set(toX(ux), y + 0.07 * scale, toZ(uz));
+      ped.castShadow = true;
+      g.add(ped);
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.13 * scale, 0.28 * scale, 14), MAT.urnWhite);
+      bowl.position.set(toX(ux), y + 0.26 * scale, toZ(uz));
+      bowl.castShadow = true;
+      g.add(bowl);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24 * scale, 0.028 * scale, 6, 14), MAT.urnWhite);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.set(toX(ux), y + 0.40 * scale, toZ(uz));
+      g.add(rim);
+
+      if (plantKind === 'snake') {
+        // Espada-de-São-Jorge (lâminas verticais pontiagudas — Fotos 1 e 2!)
+        for (let b = 0; b < 9; b++) {
+          const ang = (b / 9) * Math.PI * 2;
+          const rOff = (b % 3) * 0.05 * scale;
+          const bh = (0.44 + (b % 3) * 0.14) * scale;
+          const blade = new THREE.Mesh(new THREE.ConeGeometry(0.036 * scale, bh, 4), b % 2 === 0 ? MAT.snakePlantGreen : planterMats.leafMid);
+          blade.position.set(toX(ux + Math.cos(ang) * rOff), y + 0.40 * scale + bh * 0.48, toZ(uz + Math.sin(ang) * rOff));
+          blade.rotation.z = -Math.cos(ang) * 0.16;
+          blade.rotation.x = Math.sin(ang) * 0.16;
+          blade.castShadow = true;
+          g.add(blade);
+        }
+      } else if (plantKind === 'dracaena') {
+        for (let b = 0; b < 7; b++) {
+          const ang = (b / 7) * Math.PI * 2;
+          const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.045 * scale, 0.42 * scale, 4), b % 2 === 0 ? MAT.dracaenaRed : MAT.snakePlantGreen);
+          leaf.position.set(toX(ux + Math.cos(ang) * 0.08 * scale), y + 0.56 * scale, toZ(uz + Math.sin(ang) * 0.08 * scale));
+          leaf.rotation.z = -Math.cos(ang) * 0.45;
+          leaf.rotation.x = Math.sin(ang) * 0.45;
+          g.add(leaf);
+        }
+      } else {
+        // Arbusto / suculenta ramificada (avelós) no vaso grande junto à entrada (Foto 1 direita!)
+        for (let b = 0; b < 11; b++) {
+          const ang = (b / 11) * Math.PI * 2;
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014 * scale, 0.022 * scale, 0.65 * scale, 6), MAT.snakePlantGreen);
+          stem.position.set(toX(ux + Math.cos(ang) * 0.12 * scale), y + 0.68 * scale, toZ(uz + Math.sin(ang) * 0.12 * scale));
+          stem.rotation.z = -Math.cos(ang) * 0.36;
+          stem.rotation.x = Math.sin(ang) * 0.36;
+          g.add(stem);
+        }
+      }
+    };
+    // Vasos nas abas de grama sintética (Norte e Sul — Fotos 1 e 2)
+    addSculptedUrn(-16.10, 2.82, 'snake', 0.92);
+    addSculptedUrn(-14.15, 2.82, 'dracaena', 0.85);
+    addSculptedUrn(-16.25, 6.08, 'dracaena', 0.85);
+    addSculptedUrn(-14.25, 6.08, 'snake', 0.92);
+    // Vasos internos do pontilhão (junto ao portão e junto à porta Blindex — Foto 1!)
+    addSculptedUrn(-18.05, 3.55, 'snake', 0.85);
+    addSculptedUrn(-18.05, 5.35, 'snake', 0.85);
+    addSculptedUrn(-14.70, 3.60, 'shrub', 1.05);
+    // Corrimão tubular inox junto à entrada do pontilhão (Foto 1 canto inferior direito)
+    const entryRail = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.95, 10), MAT.handrail);
+    entryRail.position.set(toX(-15.05), y + 0.48, toZ(3.48));
+    g.add(entryRail);
+
+    // Cobertura em pérgola metálica branca + policarbonato translúcido alveolar com beiral projetado (Fotos 1 e 2!)
     for (const px of [-18.25, -16.65, -15.05, -13.55]) {
       addBox(g, px, y + 0.90, 3.14, 0.07, 1.65, 0.07, MAT.whiteMetal, true, false);
       addBox(g, px, y + 0.90, 5.68, 0.07, 1.65, 0.07, MAT.whiteMetal, true, false);
-      addBox(g, px, y + 2.52, 3.10, 0.07, 0.07, 2.70, MAT.whiteMetal, false, false);
     }
+    // Caixinha preta de interfone/sensor fixada nos pilares metálicos da pérgola (Fotos 1 e 2!)
+    addBox(g, -15.08, y + 2.02, 3.12, 0.11, 0.22, 0.10, MAT.frame, false, false);
+    addBox(g, -15.08, y + 2.02, 5.66, 0.11, 0.22, 0.10, MAT.frame, false, false);
+    // Travessas brancas transversais a cada ~0,65 m com balanço de ~0,65 m sobre as abas de grama!
+    for (let tx = -18.45; tx <= -13.45; tx += 0.625) {
+      addBox(g, tx, y + 2.52, 2.48, 0.06, 0.07, 3.94, MAT.whiteMetal, false, false);
+    }
+    addBox(g, -18.50, y + 2.52, 2.52, 5.12, 0.06, 0.06, MAT.whiteMetal, false, false);
     addBox(g, -18.50, y + 2.52, 3.14, 5.12, 0.07, 0.07, MAT.whiteMetal, false, false);
-    addBox(g, -18.50, y + 2.52, 5.68, 5.12, 0.07, 0.07, MAT.whiteMetal, false, false);
     addBox(g, -18.50, y + 2.52, 4.41, 5.12, 0.06, 0.06, MAT.whiteMetal, false, false);
-    addBox(g, -18.55, y + 2.59, 3.05, 5.20, 0.03, 2.80, MAT.polycarbonate, false, false);
-    // 2 vasos taça brancos na extremidade do pontilhão junto ao portão da rua (fotos play7, play8)
-    addPottedPlant(-18.05, 3.50, 0.85);
-    addPottedPlant(-18.05, 5.38, 0.85);
+    addBox(g, -18.50, y + 2.52, 5.68, 5.12, 0.07, 0.07, MAT.whiteMetal, false, false);
+    addBox(g, -18.50, y + 2.52, 6.36, 5.12, 0.06, 0.06, MAT.whiteMetal, false, false);
+    addBox(g, -18.55, y + 2.59, 2.42, 5.20, 0.03, 4.06, MAT.polycarbonate, false, false);
+
+    // === COBERTURAS DAS VAGAS DE GARAGEM AO LADO DO PONTILHÃO (FOTOS 1 E 2!) ===
+    // 1) LADO NORTE (Z = -3.96..+2.48, X = -18.46..-13.42): Cobertura cinza-chumbo inclinada cobrindo as vagas Norte (Foto 1!)
+    {
+      const nX0 = -18.46;
+      const nW = 5.04;
+      const nZ0 = -3.96; // lado baixo (muro Norte)
+      const nZ1 = 2.48;  // lado alto (borda da aba verde do Pontilhão)
+      const nDz = nZ1 - nZ0;
+      const nDy = 0.54;
+      const nSpan = Math.hypot(nDz, nDy);
+      const nAng = Math.atan2(nDy, nDz);
+      const northAwning = new THREE.Mesh(new THREE.BoxGeometry(nW, 0.045, nSpan), MAT.darkGarageAwning);
+      northAwning.position.set(toX(nX0 + nW / 2), y - 0.35, toZ((nZ0 + nZ1) / 2));
+      northAwning.rotation.x = -nAng; // sobe em direção a +Z (Pontilhão) e desce em direção a -Z (muro Norte)!
+      northAwning.castShadow = true;
+      northAwning.receiveShadow = true;
+      g.add(northAwning);
+
+      // Terças metálicas longitudinais de apoio sob a cobertura cinza-chumbo
+      for (const frac of [0.15, 0.50, 0.85]) {
+        const pz = nZ0 + nDz * frac;
+        const py = (y - 0.62) + nDy * frac - 0.06;
+        addBox(g, nX0, py, pz - 0.03, nW, 0.06, 0.06, MAT.alumFrame, false, false);
+      }
+      // Pilares metálicos discretos na quina Norte apoiando no muro da garagem
+      for (const px of [-18.30, -15.95, -13.55]) {
+        addBox(g, px, FLOOR_H * 2 + 1.15, nZ0 + 0.08, 0.07, (y - 0.62) - (FLOOR_H * 2 + 1.15), 0.07, MAT.alumFrame, true, false);
+      }
+    }
+
+    // 2) LADO SUL (Z = +6.42..+8.86, X = -18.46..-13.42): Cobertura em TELHA COLONIAL BEGE/MARFIM ondulada 3D (Foto 2!)
+    //    Cobre a vaga ao lado do Pontilhão mantendo a rampa de veículos (Z = 8.80..12.40) 100% aberta!
+    {
+      const sX0 = -18.46;
+      const sW = 5.04;
+      const sZ0 = 6.42; // lado alto (borda da aba verde do Pontilhão)
+      const sZ1 = 8.86; // lado baixo (borda interna da rampa de veículos)
+      const sDz = sZ1 - sZ0;
+      const sDy = 0.62;
+      const sSpan = Math.hypot(sDz, sDy);
+      const sAng = Math.atan2(sDy, sDz);
+
+      // Perfil 3D real em ondas de telha colonial bege (calhas + cristas arredondadas — Foto 2!)
+      const waveLen = 0.28;
+      const waveAmp = 0.048;
+      const steps = Math.round(sW / 0.045);
+      const tShape = new THREE.Shape();
+      for (let k = 0; k <= steps; k++) {
+        const lx = (sW * k) / steps;
+        const ly = Math.sin((lx / waveLen) * Math.PI * 2) * waveAmp;
+        if (k === 0) tShape.moveTo(lx, ly);
+        else tShape.lineTo(lx, ly);
+      }
+      for (let k = steps; k >= 0; k--) {
+        const lx = (sW * k) / steps;
+        const ly = Math.sin((lx / waveLen) * Math.PI * 2) * waveAmp - 0.028;
+        tShape.lineTo(lx, ly);
+      }
+      tShape.closePath();
+
+      const tGeo = new THREE.ExtrudeGeometry(tShape, { depth: sSpan, bevelEnabled: false });
+      const southTileRoof = new THREE.Mesh(tGeo, MAT.beigeColonialRoof);
+      southTileRoof.position.set(toX(sX0), y - 0.06, toZ(sZ0));
+      southTileRoof.rotation.x = sAng; // cai em direção a +Z (da aba do Pontilhão até a borda da rampa)!
+      southTileRoof.castShadow = true;
+      southTileRoof.receiveShadow = true;
+      g.add(southTileRoof);
+
+      // Terças metálicas galvanizadas aparentes sob a telha colonial bege (visíveis na borda inferior da Foto 2!)
+      for (const frac of [0.12, 0.52, 0.92]) {
+        const pz = sZ0 + sDz * frac;
+        const py = (y - 0.06) - sDy * frac - 0.09;
+        addBox(g, sX0, py, pz - 0.03, sW, 0.06, 0.06, MAT.alumFrame, true, false);
+      }
+      // Pilares metálicos de sustentação na borda da rampa (Z = 8.76)
+      for (const px of [-18.30, -15.95, -13.55]) {
+        addBox(g, px, FLOOR_H * 2, sZ1 - 0.14, 0.07, (y - 0.72) - FLOOR_H * 2, 0.07, MAT.alumFrame, true, false);
+      }
+    }
 
     // Faixas verticais padronizadas na fachada de ponta (Poente: vãos vazados do Salão; Nascente: modelado acima)
     addEndFacadeLevel(g, y, 1, 'salao');

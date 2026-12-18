@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { buildVistaAlegre3D } from './neighborBuilding3d.js?v=2';
+import { buildSouthNeighborHouse3D } from './southNeighbor3d.js?v=2';
 
 /**
  * Entorno arquitetônico 3D em escala real (1:1 em metros)
@@ -239,6 +241,7 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
   // === 1. TERRENO EM COLINA: RUA DE CIMA (+8,55 m) E RUA DE BAIXO (-5,60 m, ~2 ANDARES ABAIXO DO APTO 32) ===
   const LOWER_STREET_Y = GROUND_Y - 5.60; // ~2 andares abaixo do Apto 32 (R. Prof. Lourival Pimenta Bastos)
   const UPPER_STREET_Y = 8.55;            // nível da Portaria / Playground / R. Monsenhor Gaspar Sadoc
+  const NEIGHBOR_YARD_Y = GROUND_Y - 1.45; // pátio gramado do Edifício Vista Alegre (~1,45 m abaixo do nosso térreo — Fotos 1, 5 e 6)
 
   // Plano base inferior (nível da Rua Prof. Lourival Pimenta Bastos)
   const basePlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), MAT.groundBase);
@@ -247,13 +250,13 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
   basePlane.receiveShadow = true;
   group.add(basePlane);
 
-  // Plataforma intermediária do lote no nível do Apto 32 (GROUND_Y) sustentada pelo muro de arrimo em X = 16.25
-  box(-18.5, LOWER_STREET_Y, -55.0, 34.8, GROUND_Y - LOWER_STREET_Y, 51.0, MAT.groundBase, false, true); // faixa Norte
+  // Plataforma intermediária do lote no nível do Apto 32 (GROUND_Y) e do vizinho Norte (NEIGHBOR_YARD_Y)
+  box(-18.5, LOWER_STREET_Y, -55.0, 34.8, NEIGHBOR_YARD_Y - LOWER_STREET_Y, 51.0, MAT.groundBase, false, true); // faixa Norte (pátio Vista Alegre)
   box(-18.5, LOWER_STREET_Y, -4.0, 26.95, GROUND_Y - LOWER_STREET_Y, 68.0, MAT.groundBase, false, true); // sob o prédio até X=8.45
   box(8.45, LOWER_STREET_Y, -0.35, 7.85, GROUND_Y - LOWER_STREET_Y, 64.35, MAT.groundBase, false, true); // sob Varanda/Suíte/Sul até muro de arrimo
 
   // Muro de arrimo alto de concreto (~5,60 m = ~2 andares) na fachada da Rua de Baixo (R. Prof. Lourival Pimenta Bastos)
-  box(16.20, LOWER_STREET_Y, -18.0, 0.28, GROUND_Y - LOWER_STREET_Y + 0.35, 14.15, MAT.concrete, true, true); // trecho Norte do arrimo
+  box(16.20, LOWER_STREET_Y, -18.0, 0.28, NEIGHBOR_YARD_Y - LOWER_STREET_Y + 0.90, 12.25, MAT.concrete, true, true); // trecho Norte do arrimo (deixa vão da escadinha do vizinho em Z=-5.75..-4.15)
   box(16.20, LOWER_STREET_Y, -0.40, 0.28, GROUND_Y - LOWER_STREET_Y + 0.35, 22.0, MAT.concrete, true, true);  // trecho principal sob o Apto 32 e jardim
   // Gradil metálico branco no topo do muro de arrimo (como no print do Street View da R. Prof. Lourival Pimenta Bastos!)
   const whiteFenceMat = new THREE.MeshStandardMaterial({ color: '#f3f4f6', roughness: 0.42, metalness: 0.3 });
@@ -353,10 +356,10 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
     const upperRelY = UPPER_STREET_Y - GROUND_Y;
     // Maciço da colina sob a Rua Monsenhor Gaspar Sadoc (X = -55..-18.5)
     box(-55.0, LOWER_STREET_Y - GROUND_Y, -55.0, 36.5, UPPER_STREET_Y - LOWER_STREET_Y, 110.0, MAT.groundBase, false, true, westWingCutaway);
-    // Talude lateral entre a rua de cima (X=-18.5, y=8.55) e o nível do Apto 32 (X=-13.4, y=0) nas faixas Norte e Sul do prédio
-    for (const [tz, td] of [[-55.0, 51.0], [12.5, 42.5]]) {
-      box(-18.5, 0, tz, 5.1, upperRelY, td, MAT.groundBase, false, true, westWingCutaway);
-    }
+    // Talude lateral entre a rua de cima (X=-18.5, y=8.55) e os lotes adjacentes (deixa X=-16.2..-12.0 livre para a garagem/rampa do vizinho Norte!)
+    box(-18.5, NEIGHBOR_YARD_Y - GROUND_Y, -55.0, 5.1, UPPER_STREET_Y - NEIGHBOR_YARD_Y, 33.5, MAT.groundBase, false, true, westWingCutaway);
+    box(-18.5, NEIGHBOR_YARD_Y - GROUND_Y, -21.5, 2.3, UPPER_STREET_Y - NEIGHBOR_YARD_Y, 17.5, MAT.groundBase, false, true, westWingCutaway);
+    box(-18.5, 0, 12.5, 5.1, upperRelY, 42.5, MAT.groundBase, false, true, westWingCutaway);
 
     // Calçada frontal do condomínio e pista da Rua Monsenhor Gaspar Sadoc (no nível +8,55 m!)
     box(-20.4, upperRelY, -22.0, 2.0, 0.10, 54.0, MAT.sidewalk, false, true, westWingCutaway);
@@ -399,8 +402,8 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
   }
 
   // === 2. MUROS PERIMETRAIS DO CONDOMÍNIO + ARANDELAS (COMO NA FOTO DA VARANDA) ===
-  // Muro Norte: reto até X=8.45 e descendo em declive acompanhando a escadaria até X=16.35 (idêntico à foto da varanda!)
-  box(-18.5, GROUND_Y, -4.05, 26.95, 2.65, 0.18, MAT.boundaryWall, true, true);
+  // Muro Norte: reto até X=8.45 (descendo até NEIGHBOR_YARD_Y no lado vizinho para não ficar vão) e em declive acompanhando a escadaria até X=16.35
+  box(-18.5, NEIGHBOR_YARD_Y, -4.05, 26.95, (GROUND_Y + 2.65) - NEIGHBOR_YARD_Y, 0.18, MAT.boundaryWall, true, true);
   box(-18.55, GROUND_Y + 2.65, -4.08, 27.0, 0.07, 0.24, MAT.wallCap, false, true);
   {
     const slopeWallShape = new THREE.Shape();
@@ -471,108 +474,29 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
 
   // (Ala espelho Final 01 agora é modelada em detalhes multi-andares no building3d.js!)
 
-  // === 4. VIZINHO NORTE (JANELA DA SALA / VARANDA) — EDIFÍCIO VISTA ALEGRE ===
-  {
-    const blocks = [
-      { x: -13.0, z: -14.2, w: 9.5, d: 8.2, h: 13.5 },
-      { x: -3.8,  z: -15.0, w: 9.0, d: 8.0, h: 13.5 },
-      { x: 4.9,   z: -14.2, w: 9.2, d: 8.2, h: 13.5 },
-    ];
-    for (const b of blocks) {
-      box(b.x, 0, b.z, b.w, b.h, b.d, MAT.vistaFacade, true, true, northNeighborCutaway);
-      box(b.x - 0.12, b.h, b.z - 0.12, b.w + 0.24, 0.45, b.d + 0.24, MAT.ourBuildingTrim, true, true, northNeighborCutaway);
-      // Sacadas na face Sul (+Z) do prédio, voltadas para a janela da Sala e Varanda
-      for (let floor = 1; floor <= 4; floor++) {
-        const fy = floor * 2.65;
-        const southFace = b.z + b.d;
-        box(b.x + 1.2, fy, southFace, b.w - 2.4, 0.14, 0.65, MAT.ourBuildingTrim, true, true, northNeighborCutaway);
-        box(b.x + 1.2, fy + 0.14, southFace + 0.59, b.w - 2.4, 0.88, 0.06, MAT.boundaryWall, false, true, northNeighborCutaway);
-      }
-    }
-    // Caixa d'água / casa de máquinas no topo central
-    box(-1.5, 13.95, -12.6, 4.4, 2.4, 3.8, MAT.neighborWall, true, true, northNeighborCutaway);
-  }
+  // === 4. VIZINHO NORTE (JANELA DA SALA / VARANDA) — EDIFÍCIO VISTA ALEGRE (MODELO REALISTA BASEADO NAS FOTOS) ===
+  const vistaAlegre = buildVistaAlegre3D({
+    parent: northNeighborCutaway,
+    toX,
+    toZ,
+    GROUND_Y,
+    LOWER_STREET_Y,
+    UPPER_STREET_Y,
+    NEIGHBOR_YARD_Y,
+  });
 
-  // === 5. VIZINHO SUL — CASA Nº 549 COM TELHADO CERÂMICO NA ALTURA DA RUA DE CIMA (+8,55 m) + EMBASAMENTO ATÉ A RUA DE BAIXO (-5,60 m) ===
-  {
-    const upperRelY = UPPER_STREET_Y - GROUND_Y;
-    const lowerRelY = LOWER_STREET_Y - GROUND_Y;
-    const px = -14.8;
-    const pz = 13.4;
-    const pw = 29.8; // vai da frente da R. Mons. Gaspar Sadoc até o alinhamento da Rua de Baixo
-    const pd = 12.2;
-    const houseH = 3.4;
+  // === 5. VIZINHO SUL — CASA Nº 549 COM PASTILHA AZUL/BRANCA, PISCINA LISTRADA E CHURRASQUEIRA (FOTOS REAIS) ===
+  const southHouse = buildSouthNeighborHouse3D({
+    parent: southNeighborCutaway,
+    toX,
+    toZ,
+    GROUND_Y,
+    LOWER_STREET_Y,
+    UPPER_STREET_Y,
+    terracottaRoofMat: MAT.terracottaRoof,
+  });
 
-    const stoneBaseMat = new THREE.MeshStandardMaterial({ color: '#c4b69e', roughness: 0.94 });
-    const whiteStoneWallMat = new THREE.MeshStandardMaterial({ color: '#e9e5dc', roughness: 0.90 });
-    const brownGateMat = new THREE.MeshStandardMaterial({ color: '#4d3b2c', roughness: 0.65, metalness: 0.25 });
-
-    // Embasamento alto de pedra/alvenaria sustentando a casa desde a Rua de Baixo (-5,60 m) até a altura da Rua de Cima (+8,55 m)
-    box(px, lowerRelY, pz, pw, upperRelY - lowerRelY, pd, stoneBaseMat, true, true, southNeighborCutaway);
-
-    // Portas de garagem e janelinhas no paredão de pedra voltado para a Rua de Baixo (como no Street View da R. Prof. Lourival Pimenta Bastos!)
-    const eastX = px + pw;
-    for (const gz of [pz + 2.2, pz + 6.4]) {
-      box(eastX - 0.02, lowerRelY + 0.05, gz, 0.08, 2.50, 2.80, MAT.concrete, false, true, southNeighborCutaway);
-    }
-    for (const jz of [pz + 1.8, pz + 4.8, pz + 7.8, pz + 10.2]) {
-      box(eastX - 0.02, lowerRelY + 4.2, jz, 0.08, 1.15, 0.95, MAT.carGlass, false, false, southNeighborCutaway);
-    }
-
-    // Corpo principal da casa no nível da Rua de Cima (+8,55 m)
-    box(px, upperRelY, pz, pw - 2.0, houseH, pd, MAT.neighborWall, true, true, southNeighborCutaway);
-
-    // Janelas na face Norte (voltadas para o lado do prédio)
-    for (const jx of [-10.5, -5.0, 1.0, 6.2, 10.2]) {
-      box(jx, upperRelY + 1.25, pz - 0.05, 1.4, 1.15, 0.08, MAT.carGlass, false, false, southNeighborCutaway);
-      box(jx - 0.06, upperRelY + 1.19, pz - 0.08, 1.52, 0.06, 0.10, MAT.wallCap, false, false, southNeighborCutaway);
-    }
-
-    // Telhado cerâmico colonial principal (amplo, na altura da Rua de Cima)
-    const roofW = pw - 1.2;
-    const ridgeH = 2.1;
-    const halfSpan = pd / 2 + 0.55;
-    const slopeLen = Math.hypot(halfSpan, ridgeH);
-    const slopeAng = Math.atan2(ridgeH, halfSpan);
-
-    for (const side of [-1, 1]) {
-      const roofMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(roofW, 0.14, slopeLen),
-        MAT.terracottaRoof
-      );
-      roofMesh.position.set(
-        toX(px + (pw - 2.0) / 2),
-        upperRelY + houseH + ridgeH * 0.5,
-        toZ(pz + pd / 2 + side * (halfSpan * 0.5))
-      );
-      roofMesh.rotation.x = side * slopeAng;
-      roofMesh.castShadow = true;
-      roofMesh.receiveShadow = true;
-      southNeighborCutaway.add(roofMesh);
-    }
-    box(px - 0.4, upperRelY + houseH + ridgeH - 0.05, pz + pd / 2 - 0.15, roofW, 0.18, 0.30, MAT.terracottaRoof, false, true, southNeighborCutaway);
-
-    // 2º pavimento / clerestório recuado com telhado colonial superior (como na foto do nº 549!)
-    box(px + 2.5, upperRelY + houseH + 1.1, pz + 2.6, 12.0, 1.55, 6.8, MAT.neighborWall, true, true, southNeighborCutaway);
-    for (const jz of [pz + 3.2, pz + 5.2, pz + 7.2]) {
-      box(px + 2.45, upperRelY + houseH + 1.55, jz, 0.08, 0.75, 1.45, MAT.carGlass, false, false, southNeighborCutaway);
-    }
-    box(px + 1.8, upperRelY + houseH + 2.65, pz + 2.1, 13.4, 0.22, 7.8, MAT.terracottaRoof, true, true, southNeighborCutaway);
-
-    // Muro de pedra branca + portão marrom na frente da casa nº 549 (R. Monsenhor Gaspar Sadoc, nível +8,55 m)
-    box(-18.55, upperRelY, 12.6, 0.28, 2.35, 13.6, whiteStoneWallMat, true, true, southNeighborCutaway);
-    box(-18.62, upperRelY, 17.5, 0.12, 2.25, 2.4, brownGateMat, true, false, southNeighborCutaway);
-  }
-
-  // === 6. VIZINHO FRONTAL — EDIFÍCIO PUERTO MADRYN (DO OUTRO LADO DA RUA MONSENHOR GASPAR SADOC, NO NÍVEL +8,55 m) ===
-  {
-    const upperRelY = UPPER_STREET_Y - GROUND_Y;
-    box(-39.5, upperRelY, 2.5, 9.2, 12.2, 15.5, MAT.puertoFacade, true, true, westWingCutaway);
-    box(-39.65, upperRelY + 12.2, 2.35, 9.5, 0.45, 15.8, MAT.ourBuildingTrim, true, true, westWingCutaway);
-    // Outro prédio/sobrado residencial na esquina norte da rua de cima
-    box(-39.0, upperRelY, -16.5, 8.6, 8.2, 14.0, MAT.neighborWall, true, true, westWingCutaway);
-    box(-39.1, upperRelY + 8.2, -16.6, 8.8, 0.35, 14.2, MAT.wallCap, true, true, westWingCutaway);
-  }
+  // (Prédios genéricos do outro lado da Rua Monsenhor Gaspar Sadoc removidos a pedido do usuário.)
 
   // === 7. VEGETAÇÃO TROPICAL RICA (ÁRVORE FLORIDA DA VARANDA + MATA DOS FUNDOS + PALMEIRAS) ===
   function addLushTree(tx, tz, scale = 1.0, flowering = false, seed = 1) {
@@ -661,8 +585,7 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
   }
 
   // Árvores movidas para o fundo (atrás da Suíte / além do muro), deixando o corredor da escadaria 100% livre!
-  // Árvore florida atrás do muro Norte (copa aparece acima do muro em declive, como na foto da varanda!)
-  addLushTree(12.2, -5.2, 1.22, true, 101);
+  // (Árvores frondosas do jardim Leste do vizinho Norte agora são modeladas no nível exato NEIGHBOR_YARD_Y em neighborBuilding3d.js!)
   // Vegetação densa nos fundos do lote (atrás da Suíte e Banho Suíte — área verde marcada pelo usuário!)
   addLushTree(17.8, 2.8, 1.38, true, 102);
   addLushTree(17.4, 6.8, 1.28, false, 103);
@@ -672,8 +595,7 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
   addPalmTree(18.6, 5.6, 5.6, -0.25, -0.25);
   addPalmTree(17.8, 10.2, 5.8, -0.20, 0.25);
 
-  // Árvores no recuo Sul (folhagens visíveis pela janela do Quarto da Criança!)
-  addLushTree(6.8, 10.9, 0.92, false, 201);
+  // Árvores no recuo Sul (folhagens visíveis pela janela do Quarto da Criança; o jasmim-manga florido em X=7.4 vem de southNeighbor3d.js!)
   addLushTree(11.5, 11.1, 0.88, false, 202);
   addLushTree(1.8, 11.0, 0.95, false, 203);
 
@@ -732,15 +654,8 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
     const isNight = preset === 'night';
     const isSunset = preset === 'sunset';
 
-    MAT.vistaFacade.map = isNight ? texVistaNight : texVistaDay;
-    MAT.vistaFacade.emissive.set(isNight ? '#3a2b14' : '#000000');
-    MAT.vistaFacade.emissiveIntensity = isNight ? 0.35 : 0.0;
-    MAT.vistaFacade.needsUpdate = true;
-
-    MAT.puertoFacade.map = isNight ? texNeighborNight : texNeighborDay;
-    MAT.puertoFacade.emissive.set(isNight ? '#3a2b14' : '#000000');
-    MAT.puertoFacade.emissiveIntensity = isNight ? 0.35 : 0.0;
-    MAT.puertoFacade.needsUpdate = true;
+    vistaAlegre.setLighting(preset);
+    southHouse.setLighting(preset);
 
     MAT.lampBulb.emissiveIntensity = isNight ? 2.4 : isSunset ? 0.9 : 0.1;
     const lightIntensity = isNight ? 2.2 : isSunset ? 0.65 : 0.0;

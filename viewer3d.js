@@ -11,8 +11,8 @@ import {
   CLOSETS,
 } from './plan-data.js?v=2';
 import { createApartmentCat, createSofaSchedule } from './cat3d.js?v=7';
-import { buildSurroundings3D } from './surroundings3d.js?v=8';
-import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=36';
+import { buildSurroundings3D } from './surroundings3d.js?v=12';
+import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=37';
 
 const CEILING_H = 2.65;
 const DOOR_H = 2.10;
