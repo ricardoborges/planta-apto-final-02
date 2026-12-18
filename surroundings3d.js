@@ -364,15 +364,38 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
     box(-27.6, upperRelY, -22.0, 7.1, 0.03, 54.0, MAT.asphalt, false, true, westWingCutaway);
     box(-29.8, upperRelY, -22.0, 2.2, 0.10, 54.0, MAT.sidewalk, false, true, westWingCutaway);
 
-    // Muro baixo branco + gradil vertical branco + portão central (idêntico à foto da R. Mons. Gaspar Sadoc, 525!)
-    box(-18.55, upperRelY, -4.0, 0.22, 0.55, 16.5, MAT.boundaryWall, true, true, westWingCutaway);
-    for (let gz = -3.8; gz <= 12.3; gz += 0.24) {
+    // Muro baixo branco + gradil vertical branco + portão de pedestres (Pontilhão Z=3.05..6.85) + portão da rampa (Z=8.80..12.40)
+    // Trecho 1 (Norte do Pontilhão: Z = -4.00..2.95)
+    box(-18.55, upperRelY, -4.00, 0.22, 0.55, 6.95, MAT.boundaryWall, true, true, westWingCutaway);
+    for (let gz = -3.80; gz <= 2.80; gz += 0.24) {
       box(-18.48, upperRelY + 0.55, gz, 0.04, 1.85, 0.04, whiteFenceMat, true, false, westWingCutaway);
     }
-    box(-18.50, upperRelY + 2.40, -4.0, 0.08, 0.08, 16.5, whiteFenceMat, false, false, westWingCutaway);
-    // Pilares brancos emoldurando o portão central de pedestres (Z = 2.3..4.8)
-    box(-18.60, upperRelY, 2.15, 0.30, 2.55, 0.22, MAT.boundaryWall, true, true, westWingCutaway);
-    box(-18.60, upperRelY, 4.78, 0.30, 2.55, 0.22, MAT.boundaryWall, true, true, westWingCutaway);
+    box(-18.50, upperRelY + 2.40, -4.00, 0.08, 0.08, 6.95, whiteFenceMat, false, false, westWingCutaway);
+
+    // Trecho 2 (Entre o Pontilhão Z=5.80 e a Rampa Z=8.80)
+    box(-18.55, upperRelY, 6.02, 0.22, 0.55, 2.66, MAT.boundaryWall, true, true, westWingCutaway);
+    for (let gz = 6.18; gz <= 8.55; gz += 0.24) {
+      box(-18.48, upperRelY + 0.55, gz, 0.04, 1.85, 0.04, whiteFenceMat, true, false, westWingCutaway);
+    }
+    box(-18.50, upperRelY + 2.40, 6.02, 0.08, 0.08, 2.66, whiteFenceMat, false, false, westWingCutaway);
+
+    // Pilares brancos + portão gradeado de pedestres alinhados ao Pontilhão (Z = 3.10..5.80 — foto play7!)
+    box(-18.60, upperRelY, 2.90, 0.30, 2.55, 0.22, MAT.boundaryWall, true, true, westWingCutaway);
+    box(-18.60, upperRelY, 5.80, 0.30, 2.55, 0.22, MAT.boundaryWall, true, true, westWingCutaway);
+    for (let gz = 3.22; gz <= 5.68; gz += 0.22) {
+      box(-18.48, upperRelY + 0.08, gz, 0.035, 2.30, 0.035, whiteFenceMat, true, false, westWingCutaway);
+    }
+    box(-18.52, upperRelY + 2.40, 3.10, 0.10, 0.10, 2.70, whiteFenceMat, false, false, westWingCutaway);
+
+    // Pilares brancos + gradil de acesso de veículos no topo da Rampa (Z = 8.80..12.40, sem mureta baixa bloqueando!)
+    box(-18.60, upperRelY, 8.64, 0.30, 2.55, 0.22, MAT.boundaryWall, true, true, westWingCutaway);
+    box(-18.60, upperRelY, 12.34, 0.30, 2.55, 0.22, MAT.boundaryWall, true, true, westWingCutaway);
+    // Grade vazada de portão de garagem (barras finas + trilho superior)
+    for (let gz = 8.95; gz <= 12.25; gz += 0.28) {
+      box(-18.48, upperRelY + 0.08, gz, 0.035, 2.30, 0.035, whiteFenceMat, true, false, westWingCutaway);
+    }
+    box(-18.50, upperRelY + 2.38, 8.80, 0.08, 0.08, 3.60, whiteFenceMat, false, false, westWingCutaway);
+    box(-18.50, upperRelY + 0.06, 8.80, 0.08, 0.08, 3.60, whiteFenceMat, false, false, westWingCutaway);
   }
 
   // === 2. MUROS PERIMETRAIS DO CONDOMÍNIO + ARANDELAS (COMO NA FOTO DA VARANDA) ===
@@ -444,7 +467,7 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
     exteriorLights.push(pt);
   }
   addStreetLamp(-19.8, -5.0, UPPER_STREET_Y, westWingCutaway);
-  addStreetLamp(-19.8, 9.5, UPPER_STREET_Y, westWingCutaway);
+  addStreetLamp(-19.8, 13.1, UPPER_STREET_Y, westWingCutaway);
 
   // (Ala espelho Final 01 agora é modelada em detalhes multi-andares no building3d.js!)
 

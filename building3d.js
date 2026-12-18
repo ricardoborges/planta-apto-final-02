@@ -94,12 +94,82 @@ function makeBalconyFacadeTileTexture() {
   return tex;
 }
 
+function makePorcelainPlayTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  // Porcelanato bege claro polido (60x60 cm) fiel às fotos play1..play8
+  ctx.fillStyle = '#e5dfd4';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = 'rgba(165, 155, 140, 0.42)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 256; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 5);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeMarbleStairTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  // Mármore branco-cinza rajado polido (fiel às fotos reais da escada do Apto 32!)
+  ctx.fillStyle = '#e7e6e2';
+  ctx.fillRect(0, 0, 512, 512);
+  let s = 9173;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  for (let i = 0; i < 45; i++) {
+    const x = rand() * 512;
+    const y = rand() * 512;
+    const rx = 40 + rand() * 140;
+    const ry = 10 + rand() * 28;
+    const tone = 185 + Math.floor(rand() * 48);
+    ctx.fillStyle = `rgba(${tone}, ${tone + 2}, ${tone + 5}, 0.22)`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, (rand() - 0.5) * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let v = 0; v < 36; v++) {
+    const y0 = rand() * 512;
+    const amp = 4 + rand() * 14;
+    const freq = 0.01 + rand() * 0.025;
+    const phase = rand() * Math.PI * 2;
+    const shade = 122 + Math.floor(rand() * 68);
+    ctx.strokeStyle = `rgba(${shade}, ${shade + 4}, ${shade + 9}, ${0.22 + rand() * 0.32})`;
+    ctx.lineWidth = 1.2 + rand() * 4.5;
+    ctx.beginPath();
+    for (let x = 0; x <= 512; x += 12) {
+      const y = y0 + Math.sin(x * freq + phase) * amp + (x * 0.08 * (v % 2 === 0 ? 1 : -1));
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1.5, 1.5);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
   const root = new THREE.Group();
   root.name = 'full-building-3d';
 
   const brownTex = makeFacadeBrownTexture();
   const balconyTileTex = makeBalconyFacadeTileTexture();
+  const porcelainPlayTex = makePorcelainPlayTexture();
+  const marbleStairTex = makeMarbleStairTexture();
 
   const MAT = {
     facadeWhite: new THREE.MeshStandardMaterial({ color: '#f2f0ea', roughness: 0.80 }),
@@ -111,7 +181,19 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     floorTile: new THREE.MeshStandardMaterial({ color: '#e6eaec', roughness: 0.45 }),
     floorBalcony: new THREE.MeshStandardMaterial({ color: '#c9b8a1', roughness: 0.78 }),
     floorGarage: new THREE.MeshStandardMaterial({ color: '#8f9396', roughness: 0.92 }),
-    floorPlay: new THREE.MeshStandardMaterial({ color: '#d5cbb8', roughness: 0.75 }),
+    floorPlay: new THREE.MeshStandardMaterial({ map: porcelainPlayTex, roughness: 0.38, metalness: 0.04 }),
+    polycarbonate: new THREE.MeshStandardMaterial({ color: '#f2f6fa', roughness: 0.25, transparent: true, opacity: 0.52, side: THREE.DoubleSide }),
+    frostedGlass: new THREE.MeshStandardMaterial({ color: '#dce4ea', roughness: 0.55, transparent: true, opacity: 0.78, side: THREE.DoubleSide }),
+    alumFrame: new THREE.MeshStandardMaterial({ color: '#b8bdc2', roughness: 0.40, metalness: 0.55 }),
+    darkWoodGate: new THREE.MeshStandardMaterial({ color: '#4a2c1d', roughness: 0.68 }),
+    safetyYellow: new THREE.MeshStandardMaterial({ color: '#d9b21c', roughness: 0.45 }),
+    doormat: new THREE.MeshStandardMaterial({ color: '#6b4e34', roughness: 0.95 }),
+    paintingBlue: new THREE.MeshStandardMaterial({ color: '#6c9ec4', roughness: 0.75 }),
+    cushionLight: new THREE.MeshStandardMaterial({ color: '#ddd5c2', roughness: 0.88 }),
+    hallAccentGray: new THREE.MeshStandardMaterial({ color: '#5c5a57', roughness: 0.88 }),
+    armchairRed: new THREE.MeshStandardMaterial({ color: '#c42b23', roughness: 0.78 }),
+    travertine: new THREE.MeshStandardMaterial({ color: '#d8d0c0', roughness: 0.42 }),
+    sunflowerYellow: new THREE.MeshStandardMaterial({ color: '#e6b822', roughness: 0.72 }),
     floorSalao: new THREE.MeshStandardMaterial({ color: '#e3ddd2', roughness: 0.55 }),
     glass: new THREE.MeshStandardMaterial({
       color: '#a8cbe0',
@@ -136,8 +218,12 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     }),
     frame: new THREE.MeshStandardMaterial({ color: '#3b424c', roughness: 0.42, metalness: 0.55 }),
     whiteMetal: new THREE.MeshStandardMaterial({ color: '#eff2f4', roughness: 0.38, metalness: 0.35 }),
-    stair: new THREE.MeshStandardMaterial({ color: '#d4cfc6', roughness: 0.82 }),
-    handrail: new THREE.MeshStandardMaterial({ color: '#474e57', roughness: 0.4, metalness: 0.65 }),
+    stair: new THREE.MeshStandardMaterial({ map: marbleStairTex, roughness: 0.24, metalness: 0.06 }),
+    hallWoodFloor: new THREE.MeshStandardMaterial({ color: '#dfd9ce', roughness: 0.50 }),
+    extinguisherRed: new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.35, metalness: 0.15 }),
+    doorHoneyWood: new THREE.MeshStandardMaterial({ color: '#9c6334', roughness: 0.52 }),
+    doorDarkFrame: new THREE.MeshStandardMaterial({ color: '#5b331d', roughness: 0.60 }),
+    handrail: new THREE.MeshStandardMaterial({ color: '#c4c9ce', roughness: 0.32, metalness: 0.78 }),
     soilCut: new THREE.MeshStandardMaterial({ color: '#8c694b', roughness: 0.96 }),
     parkingLine: new THREE.MeshStandardMaterial({ color: '#f3d35c', roughness: 0.7 }),
     woodWarm: new THREE.MeshStandardMaterial({ color: '#8b5e3c', roughness: 0.7 }),
@@ -253,6 +339,11 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     const endX = side === 1 ? 13.425 : -13.475;
     const y0 = baseY - SLAB_T;
     const fullH = FLOOR_H;
+
+    if (mode === 'portaria') {
+      // Fachada Nascente da Portaria: modelada em detalhe no Pavimento 3 (porta dupla Blindex + janela estreita)
+      return;
+    }
 
     // Pilares e frisos brancos verticais (bordas externas + divisórias entre os 3 vãos)
     addBox(parent, endX, y0, 2.25, 0.055, fullH, 0.85, MAT.facadeWhite, false, true);  // Z = 2.25..3.10
@@ -446,55 +537,185 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     parent.add(aptGroup);
   }
 
-  // Helper para o núcleo central da escada/hall (X = -1.35..1.35 = 2,70 m; Z = 0..3.35 = 3,20 m úteis, igual à planta!)
-  // Cotas reais da planta: lance 1,10 m + poço 0,50 m + lance 1,10 m; patamar superior amplo (~1,00 m); Hall amplo (0,93 m)
+  // Helper para o núcleo central da escada/hall (X = -1.35..1.35 = 2,70 m; Z = 0..3.35)
+  // Fiel às fotos reais da entrada do Apto 32: degraus em mármore branco-cinza rajado, leque na curva,
+  // mureta central de alvenaria com capeamento de mármore, corrimão tubular na parede e janela basculante!
   function buildStairCoreLevel(parent, baseY, includeSteps = true, includeFloorSlab = true) {
     const g = new THREE.Group();
     if (includeFloorSlab) {
       if (baseY === 0) {
         addBox(g, -1.35, baseY - SLAB_T, 0.0, 2.70, SLAB_T, 3.35, MAT.slab, true, true);
       } else {
-        // Laje cobre apenas o Hall (Z = 2.42..3.35), deixando todo o poço da escada (Z = 0.15..2.42) aberto para pé-direito livre!
+        // Laje cobre apenas o Hall (Z = 2.42..3.35), deixando o poço da escada (Z = 0.15..2.42) com pé-direito livre!
         addBox(g, -1.35, baseY - SLAB_T, 2.42, 2.70, SLAB_T, 0.93, MAT.slab, true, true);
       }
+      // Piso claro amadeirado no Hall dos apartamentos (Z = 2.42..3.35)
+      addBox(g, -1.34, baseY + 0.008, 2.42, 2.68, 0.015, 0.92, MAT.hallWoodFloor, false, true);
     }
-    // Parede frontal Norte da caixa de escada (com janela de ventilação da escada)
-    addBox(g, -1.35, baseY, 0.0, 0.85, CEIL_H, 0.15, MAT.facadeWhite, true, true);
-    addBox(g, 0.50, baseY, 0.0, 0.85, CEIL_H, 0.15, MAT.facadeWhite, true, true);
-    addBox(g, -0.50, baseY, 0.0, 1.00, 1.15, 0.15, MAT.facadeWhite, true, true);
-    addBox(g, -0.50, baseY + 2.10, 0.0, 1.00, CEIL_H - 2.10, 0.15, MAT.facadeWhite, true, true);
-    addBox(g, -0.50, baseY + 1.15, 0.05, 1.00, 0.95, 0.05, MAT.glass, false, false);
 
-    // Paredes laterais da caixa de escada (deixando vão das portas dos apartamentos em Z = 2.45..3.25)
-    addBox(g, -1.50, baseY, 0.15, 0.15, CEIL_H, 2.30, MAT.wallInt, true, true);
-    addBox(g, 1.35, baseY, 0.15, 0.15, CEIL_H, 2.30, MAT.wallInt, true, true);
+    // Parede frontal Norte da caixa de escada: fechada de laje a laje (FLOOR_H = 2,85 m, sem frestas!)
+    // A janela basculante 3x3 fica acima do corrimão da curva (no início da faixa do pavimento superior: y = baseY + 0.14..0.86)
+    if (baseY === 0) {
+      addBox(g, -1.35, baseY, 0.0, 2.70, FLOOR_H, 0.16, MAT.facadeWhite, true, true);
+    } else {
+      const winX0 = -0.42;
+      const winW = 0.84;
+      const winY0 = 0.14;
+      const winH = 0.72;
+      addBox(g, -1.35, baseY, 0.0, 1.35 + winX0, FLOOR_H, 0.16, MAT.facadeWhite, true, true);
+      addBox(g, winX0 + winW, baseY, 0.0, 1.35 - (winX0 + winW), FLOOR_H, 0.16, MAT.facadeWhite, true, true);
+      addBox(g, winX0, baseY, 0.0, winW, winY0, 0.16, MAT.facadeWhite, true, true);
+      addBox(g, winX0, baseY + winY0 + winH, 0.0, winW, FLOOR_H - (winY0 + winH), 0.16, MAT.facadeWhite, true, true);
+      // Peitoril de mármore + moldura e quadriculado 3x3 da janela basculante
+      addBox(g, winX0 - 0.02, baseY + winY0 - 0.02, -0.02, winW + 0.04, 0.035, 0.22, MAT.stair, false, true);
+      addBox(g, winX0, baseY + winY0, 0.06, winW, winH, 0.03, MAT.glass, false, false);
+      for (let c = 0; c <= 3; c++) {
+        const wx = winX0 + (winW * c) / 3 - (c === 3 ? 0.035 : 0);
+        addBox(g, wx, baseY + winY0, 0.05, 0.035, winH, 0.055, MAT.whiteMetal, false, false);
+      }
+      for (let r = 0; r <= 3; r++) {
+        const wy = winY0 + (winH * r) / 3 - (r === 3 ? 0.035 : 0);
+        addBox(g, winX0, baseY + wy, 0.05, winW, 0.035, 0.055, MAT.whiteMetal, false, false);
+      }
+      // Extintor vermelho ao lado da janela basculante (como na foto real!)
+      const ext = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.42, 12), MAT.extinguisherRed);
+      ext.position.set(toX(-1.12), baseY + 0.48, toZ(0.24));
+      g.add(ext);
+    }
 
-    // Escada ampla em U (lances de 1,10 m de largura + poço central de 0,50 m + patamar amplo de ~1,00 m de profundidade!)
+    // Paredes laterais da caixa de escada fechadas de laje a laje (FLOOR_H, deixando vão das portas em Z = 2.45..3.30)
+    addBox(g, -1.50, baseY, 0.15, 0.15, FLOOR_H, 2.30, MAT.wallInt, true, true);
+    addBox(g, 1.35, baseY, 0.15, 0.15, FLOOR_H, 2.30, MAT.wallInt, true, true);
+
+    // No Térreo (Apto 32): parede Sul do Hall com a porta de serviço de madeira mel + puxador inox (foto 3!)
+    if (baseY === 0) {
+      addBox(g, -1.35, baseY, 3.30, 1.60, CEIL_H, 0.14, MAT.wallInt, true, true);
+      addBox(g, 1.18, baseY, 3.30, 0.22, CEIL_H, 0.14, MAT.wallInt, true, true);
+      addBox(g, 0.25, baseY + 2.14, 3.30, 0.93, CEIL_H - 2.14, 0.14, MAT.wallInt, true, true);
+      addBox(g, 0.22, baseY, 3.27, 0.07, 2.18, 0.18, MAT.doorDarkFrame, true, true);
+      addBox(g, 1.14, baseY, 3.27, 0.07, 2.18, 0.18, MAT.doorDarkFrame, true, true);
+      addBox(g, 0.22, baseY + 2.12, 3.27, 0.99, 0.07, 0.18, MAT.doorDarkFrame, true, true);
+      addBox(g, 0.29, baseY + 0.01, 3.31, 0.85, 2.11, 0.05, MAT.doorHoneyWood, true, true);
+      addBox(g, 0.36, baseY + 0.95, 3.26, 0.03, 0.36, 0.04, MAT.handrail, false, false);
+    }
+
+    // Escada em U compacta de mármore rajado com 16 degraus (6 retos + 4 em leque na curva + 6 retos)
+    // e mureta central de alvenaria (0,18 m) com capeamento inclinado de mármore!
     if (includeSteps) {
-      const stepsPerFlight = 6;
-      const stepH = FLOOR_H / (stepsPerFlight * 2);
+      const totalSteps = 16;
+      const straightPerFlight = 6;
+      const stepH = FLOOR_H / totalSteps; // ~0.178 m
       const zHall = 2.42;
-      const zLand = 1.13;
-      const stepD = (zHall - zLand) / stepsPerFlight; // ~0.215 m por degrau
+      const zTurn = 1.13;
+      const stepD = (zHall - zTurn) / straightPerFlight; // ~0.215 m
+      const spineHalf = 0.09; // mureta central de 0,18 m de espessura (X = -0.09..+0.09)
 
-      // 1º Lance (lado +X, largura 1,10 m: X = 0.25..1.35, subindo de Z=2.42 até Z=1.13)
-      for (let i = 0; i < stepsPerFlight; i++) {
+      const addWinderStep = (ptsXZ, yTop, thickness) => {
+        const shape = new THREE.Shape();
+        ptsXZ.forEach(([px, pz], idx) => {
+          const sx = toX(px);
+          const sy = -toZ(pz);
+          if (idx === 0) shape.moveTo(sx, sy);
+          else shape.lineTo(sx, sy);
+        });
+        shape.closePath();
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+        geo.rotateX(-Math.PI / 2);
+        const mesh = new THREE.Mesh(geo, MAT.stair);
+        mesh.position.y = yTop - thickness;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        g.add(mesh);
+      };
+
+      // 1º Lance (lado +X: X = +0.09..+1.35, 6 degraus retos de mármore subindo de Z = 2.42 até Z = 1.13)
+      for (let i = 0; i < straightPerFlight; i++) {
         const zStart = zHall - (i + 1) * stepD;
-        addBox(g, 0.25, baseY + i * stepH, zStart, 1.10, stepH, stepD + 0.01, MAT.stair, false, true);
-      }
-      // Patamar intermediário amplo (Z = 0.15..1.13 = 0,98 m de profundidade × 2,70 m de largura!)
-      addBox(g, -1.35, baseY + FLOOR_H * 0.5 - 0.14, 0.15, 2.70, 0.14, 0.98, MAT.stair, false, true);
-
-      // 2º Lance (lado -X, largura 1,10 m: X = -1.35..-0.25, subindo de Z=1.13 até Z=2.42)
-      for (let i = 0; i < stepsPerFlight; i++) {
-        const zStart = zLand + i * stepD;
-        addBox(g, -1.35, baseY + FLOOR_H * 0.5 + i * stepH, zStart, 1.10, stepH, stepD + 0.01, MAT.stair, false, true);
+        const yBot = baseY + i * stepH;
+        addBox(g, spineHalf, yBot, zStart, 1.35 - spineHalf, stepH, stepD + 0.02, MAT.stair, true, true);
+        addBox(g, 1.325, yBot + stepH, zStart, 0.025, 0.09, stepD + 0.01, MAT.stair, false, true);
       }
 
-      // Guarda-corpos laterais do poço central (0,50 m de largura: X = -0.25 e X = +0.25)
-      addBox(g, 0.22, baseY, zLand, 0.04, FLOOR_H, 0.05, MAT.handrail, false, false);
-      addBox(g, -0.26, baseY, zLand, 0.04, FLOOR_H, 0.05, MAT.handrail, false, false);
-      addBox(g, -0.25, baseY + FLOOR_H * 0.5, zLand, 0.50, 0.92, 0.04, MAT.handrail, false, false);
+      // Curva com 4 degraus em leque (Z = 0.16..1.13, girando ao redor do pivô central (0, 1.13))
+      const winderPolys = [
+        [[0.0, zTurn], [1.35, zTurn], [1.35, 0.16]],
+        [[0.0, zTurn], [1.35, 0.16], [0.0, 0.16]],
+        [[0.0, zTurn], [0.0, 0.16], [-1.35, 0.16]],
+        [[0.0, zTurn], [-1.35, 0.16], [-1.35, zTurn]],
+      ];
+      winderPolys.forEach((poly, idx) => {
+        const stepIdx = straightPerFlight + idx; // 6, 7, 8, 9
+        const yTop = baseY + (stepIdx + 1) * stepH;
+        addWinderStep(poly, yTop, stepH + 0.12);
+      });
+
+      // 2º Lance (lado -X: X = -1.35..-0.09, 6 degraus retos de mármore subindo de Z = 1.13 até Z = 2.42)
+      for (let i = 0; i < straightPerFlight; i++) {
+        const stepIdx = straightPerFlight + 4 + i; // 10..15
+        const zStart = zTurn + i * stepD;
+        const yBot = baseY + stepIdx * stepH;
+        addBox(g, -1.35, yBot, zStart - 0.02, 1.35 - spineHalf, stepH, stepD + 0.02, MAT.stair, true, true);
+        addBox(g, -1.35, yBot + stepH, zStart, 0.025, 0.09, stepD + 0.01, MAT.stair, false, true);
+      }
+
+      // Laje inclinada branca (fundo liso sob os dois lances, como nas fotos 2 e 5)
+      const flightRun = zHall - zTurn;
+      const flightRise = straightPerFlight * stepH;
+      const soffitLen = Math.hypot(flightRun, flightRise);
+      const soffitAng = Math.atan2(flightRise, flightRun);
+      const soffit1 = new THREE.Mesh(new THREE.BoxGeometry(1.35 - spineHalf, 0.14, soffitLen), MAT.wallInt);
+      soffit1.position.set(toX((1.35 + spineHalf) / 2), baseY + flightRise * 0.5 - 0.12, toZ((zHall + zTurn) / 2));
+      soffit1.rotation.x = soffitAng;
+      g.add(soffit1);
+
+      const soffit2 = new THREE.Mesh(new THREE.BoxGeometry(1.35 - spineHalf, 0.14, soffitLen), MAT.wallInt);
+      soffit2.position.set(toX((-1.35 - spineHalf) / 2), baseY + (straightPerFlight + 4) * stepH + flightRise * 0.5 - 0.12, toZ((zHall + zTurn) / 2));
+      soffit2.rotation.x = -soffitAng;
+      g.add(soffit2);
+
+      // Mureta central de alvenaria branca (X = -0.09..+0.09, Z = 1.13..2.42) com topo inclinado + capeamento de mármore rajado!
+      const addSlopedParapet = (yStartZHall, yEndZTurn, z1, z2) => {
+        const s = new THREE.Shape();
+        const len = Math.abs(z1 - z2);
+        s.moveTo(0, 0);
+        s.lineTo(len, 0);
+        s.lineTo(len, yEndZTurn);
+        s.lineTo(0, yStartZHall);
+        s.closePath();
+        const geo = new THREE.ExtrudeGeometry(s, { depth: spineHalf * 2, bevelEnabled: false });
+        geo.rotateY(Math.PI / 2);
+        const wallMesh = new THREE.Mesh(geo, MAT.wallInt);
+        wallMesh.position.set(toX(-spineHalf), baseY, toZ(z1));
+        wallMesh.castShadow = true;
+        wallMesh.receiveShadow = true;
+        g.add(wallMesh);
+
+        const dy = yEndZTurn - yStartZHall;
+        const capLen = Math.hypot(len, dy) + 0.04;
+        const capAng = Math.atan2(dy, len);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(spineHalf * 2 + 0.04, 0.045, capLen), MAT.stair);
+        cap.position.set(toX(0), baseY + (yStartZHall + yEndZTurn) / 2 + 0.02, toZ((z1 + z2) / 2));
+        cap.rotation.x = capAng;
+        cap.castShadow = true;
+        cap.receiveShadow = true;
+        g.add(cap);
+      };
+      addSlopedParapet(0.95, 1.98, zHall, zTurn);
+      addBox(g, -spineHalf, baseY + 1.85, zTurn, spineHalf * 2, FLOOR_H - 1.85 + 0.95, 0.16, MAT.wallInt, true, true);
+
+      // Corrimãos tubulares metálicos prateados fixados nas paredes (fotos 1, 2, 4, 5!)
+      const addWallRail = (x1, y1, z1, x2, y2, z2) => {
+        const p1 = new THREE.Vector3(toX(x1), baseY + y1, toZ(z1));
+        const p2 = new THREE.Vector3(toX(x2), baseY + y2, toZ(z2));
+        const len = p1.distanceTo(p2);
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, len, 10), MAT.handrail);
+        bar.position.copy(p1).add(p2).multiplyScalar(0.5);
+        bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+        g.add(bar);
+      };
+      addWallRail(1.29, 0.90, 2.38, 1.29, 0.90 + flightRise, 1.18);
+      addWallRail(1.24, 0.90 + flightRise, 0.22, -1.24, 0.90 + (straightPerFlight + 4) * stepH, 0.22);
+      addWallRail(-1.29, 0.90 + (straightPerFlight + 4) * stepH, 1.18, -1.29, 0.90 + FLOOR_H, 2.38);
     }
 
     parent.add(g);
@@ -594,10 +815,39 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     addBox(g, -13.425, y - SLAB_T, 0.0, 12.075, SLAB_T, 8.80, MAT.slab, true, true);
     addBox(g, -1.35, y - SLAB_T, 3.35, 1.35, SLAB_T, 5.45, MAT.slab, true, true);
     addBox(g, -13.425, y + 0.01, 0.15, 11.90, 0.02, 8.50, MAT.floorGarage, false, true);
+    addBox(g, -1.525, y + 0.01, 3.35, 1.50, 0.02, 5.30, MAT.floorGarage, false, true);
     // Paredes externas do Depósito (Norte, Sul e fechamento contra a encosta em Oeste)
     addBox(g, -13.425, y, 0.0, 12.075, CEIL_H, 0.18, MAT.facadeWhite, true, true);
     addBox(g, -13.425, y, 8.62, 13.425, CEIL_H, 0.18, MAT.facadeWhite, true, true);
     addBox(g, -13.425, y, 0.18, 0.20, CEIL_H, 8.44, MAT.facadeWhite, true, true);
+
+    // Fechamento do Hall do 2º Subsolo: parede do Depósito + portas brancas (Depósito e Apto 22 social/serviço)
+    // 1. Parede Sul do Hall fechando o Depósito (Z = 3.30, X = -1.50..0.00)
+    addBox(g, -1.50, y, 3.30, 1.50, CEIL_H, 0.14, MAT.wallInt, true, true);
+    // 2. Porta branca de acesso ao Depósito (X = -1.50, Z = 2.45..3.35)
+    addBox(g, -1.50, y + 2.14, 2.45, 0.15, CEIL_H - 2.14, 0.90, MAT.wallInt, true, true);
+    addBox(g, -1.52, y, 2.43, 0.19, 2.16, 0.06, MAT.whiteMetal, true, true);
+    addBox(g, -1.52, y, 3.29, 0.19, 2.16, 0.06, MAT.whiteMetal, true, true);
+    addBox(g, -1.52, y + 2.10, 2.43, 0.19, 0.06, 0.92, MAT.whiteMetal, true, true);
+    addBox(g, -1.45, y + 0.01, 2.49, 0.05, 2.10, 0.80, MAT.facadeWhite, true, true);
+    addBox(g, -1.39, y + 1.00, 3.16, 0.04, 0.12, 0.03, MAT.handrail, false, false);
+    // 3. Porta branca social do Apto 22 (X = +1.35, Z = 2.45..3.35)
+    addBox(g, 1.35, y + 2.14, 2.45, 0.15, CEIL_H - 2.14, 0.90, MAT.wallInt, true, true);
+    addBox(g, 1.33, y, 2.43, 0.19, 2.16, 0.06, MAT.whiteMetal, true, true);
+    addBox(g, 1.33, y, 3.29, 0.19, 2.16, 0.06, MAT.whiteMetal, true, true);
+    addBox(g, 1.33, y + 2.10, 2.43, 0.19, 0.06, 0.92, MAT.whiteMetal, true, true);
+    addBox(g, 1.40, y + 0.01, 2.49, 0.05, 2.10, 0.80, MAT.facadeWhite, true, true);
+    addBox(g, 1.35, y + 1.00, 2.60, 0.04, 0.12, 0.03, MAT.handrail, false, false);
+    // 4. Porta branca de serviço do Apto 22 (Z = 3.30, X = 0.00..1.35)
+    addBox(g, 0.00, y, 3.30, 0.24, CEIL_H, 0.14, MAT.wallInt, true, true);
+    addBox(g, 1.12, y, 3.30, 0.25, CEIL_H, 0.14, MAT.wallInt, true, true);
+    addBox(g, 0.24, y + 2.14, 3.30, 0.88, CEIL_H - 2.14, 0.14, MAT.wallInt, true, true);
+    addBox(g, 0.22, y, 3.28, 0.06, 2.16, 0.18, MAT.whiteMetal, true, true);
+    addBox(g, 1.08, y, 3.28, 0.06, 2.16, 0.18, MAT.whiteMetal, true, true);
+    addBox(g, 0.22, y + 2.10, 3.28, 0.92, 0.06, 0.18, MAT.whiteMetal, true, true);
+    addBox(g, 0.28, y + 0.01, 3.34, 0.80, 2.10, 0.05, MAT.facadeWhite, true, true);
+    addBox(g, 0.38, y + 1.00, 3.29, 0.03, 0.12, 0.04, MAT.handrail, false, false);
+
     // Prateleiras de depósito internas
     for (const sz of [1.2, 4.2, 7.2]) {
       addBox(g, -7.8, y, sz, 2.4, 2.0, 0.55, MAT.woodWarm, true, true);
@@ -615,48 +865,121 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     buildApartmentShell(g, y, 1, 'fume'); // Apto 12 (varanda fechada com vidro fumê!)
     buildStairCoreLevel(g, y, true, true);
 
-    // Garagem (Nascente: X = -13.425..0, deixando o poço da escada livre!)
-    addBox(g, -13.425, y - SLAB_T, 0.0, 12.075, SLAB_T, 8.80, MAT.slab, true, true);
+    // === HALL DO 1º SUBSOLO (APTO 12 + PORTA EM GRADE BRANCA PARA A GARAGEM — fiel às fotos reais!) ===
+    // 1. Parede Oeste fechada do Hall (X = -1.50, Z = 2.45..3.44)
+    addBox(g, -1.50, y, 2.45, 0.15, CEIL_H, 0.99, MAT.wallInt, true, true);
+    // 2. Parede Sul do Hall (Z = 3.30, X = -1.50..+1.35) com Porta em Grade Branca (garagem) e Porta de Madeira (Apto 12)
+    addBox(g, -1.50, y, 3.30, 0.25, CEIL_H, 0.14, MAT.wallInt, true, true);              // Trecho Oeste (-1.50..-1.25)
+    addBox(g, -0.40, y, 3.30, 0.64, CEIL_H, 0.14, MAT.wallInt, true, true);              // Trecho central entre grade e porta 12
+    addBox(g, 1.10, y, 3.30, 0.27, CEIL_H, 0.14, MAT.wallInt, true, true);               // Trecho Leste (1.10..1.37)
+    addBox(g, -1.25, y + 2.14, 3.30, 0.85, CEIL_H - 2.14, 0.14, MAT.wallInt, true, true); // Verga sobre a grade branca
+    addBox(g, 0.24, y + 2.14, 3.30, 0.86, CEIL_H - 2.14, 0.14, MAT.wallInt, true, true);  // Verga sobre a porta 12
+    // Porta em grade metálica branca (X = -1.25..-0.40, h = 2.12 m) com barras verticais e travessa central
+    addBox(g, -1.25, y + 0.02, 3.34, 0.04, 2.12, 0.05, MAT.whiteMetal, true, true);
+    addBox(g, -0.44, y + 0.02, 3.34, 0.04, 2.12, 0.05, MAT.whiteMetal, true, true);
+    addBox(g, -1.25, y + 0.02, 3.34, 0.85, 0.05, 0.05, MAT.whiteMetal, true, true);
+    addBox(g, -1.25, y + 1.04, 3.34, 0.85, 0.045, 0.05, MAT.whiteMetal, true, true);
+    addBox(g, -1.25, y + 2.09, 3.34, 0.85, 0.05, 0.05, MAT.whiteMetal, true, true);
+    for (let gx = -1.16; gx <= -0.50; gx += 0.095) {
+      addBox(g, gx, y + 0.06, 3.35, 0.028, 2.04, 0.03, MAT.whiteMetal, true, false);
+    }
+    addBox(g, -0.46, y + 1.02, 3.30, 0.04, 0.10, 0.04, MAT.handrail, false, false);      // Fechadura da grade
+    addBox(g, -1.22, y + 0.025, 2.72, 0.78, 0.012, 0.52, MAT.doormat, false, true);      // Capacho da grade
+    // Porta de serviço em madeira escura do Apto 12 (Z = 3.30, X = 0.24..1.10)
+    addBox(g, 0.22, y, 3.27, 0.06, 2.16, 0.18, MAT.doorDarkFrame, true, true);
+    addBox(g, 1.06, y, 3.27, 0.06, 2.16, 0.18, MAT.doorDarkFrame, true, true);
+    addBox(g, 0.22, y + 2.10, 3.27, 0.90, 0.06, 0.18, MAT.doorDarkFrame, true, true);
+    addBox(g, 0.28, y + 0.01, 3.32, 0.78, 2.09, 0.05, MAT.darkWoodGate, true, true);
+    addBox(g, 0.96, y + 0.98, 3.28, 0.03, 0.14, 0.04, MAT.handrail, false, false);
+    addBox(g, 0.30, y + 0.025, 2.82, 0.74, 0.012, 0.42, MAT.doormat, false, true);       // Capacho porta 12
+    // 3. Porta social em madeira escura do Apto 12 (X = +1.35, Z = 2.45..3.35)
+    addBox(g, 1.35, y + 2.14, 2.45, 0.15, CEIL_H - 2.14, 0.90, MAT.wallInt, true, true);
+    addBox(g, 1.33, y, 2.43, 0.19, 2.16, 0.06, MAT.doorDarkFrame, true, true);
+    addBox(g, 1.33, y, 3.29, 0.19, 2.16, 0.06, MAT.doorDarkFrame, true, true);
+    addBox(g, 1.33, y + 2.10, 2.43, 0.19, 0.06, 0.92, MAT.doorDarkFrame, true, true);
+    addBox(g, 1.40, y + 0.01, 2.49, 0.05, 2.10, 0.80, MAT.darkWoodGate, true, true);
+    addBox(g, 1.35, y + 0.98, 2.60, 0.04, 0.14, 0.03, MAT.handrail, false, false);
+
+    // === GARAGEM AMPLIADA (X = -18.50..-5.20, Z = -4.00..12.50: de muro a muro, da rua até o meio do play) ===
+    addBox(g, -18.50, y - SLAB_T, -4.00, 13.30, SLAB_T, 16.50, MAT.slab, true, true);
+    addBox(g, -18.40, y + 0.01, -3.90, 13.15, 0.02, 16.30, MAT.floorGarage, false, true);
+
+    // Laje do hall/circulação traseira ligando a Garagem (X = -5.20) ao poço da escada (X = -1.35..0, Z = 0..3.35 livre)
+    addBox(g, -5.20, y - SLAB_T, 0.0, 3.85, SLAB_T, 8.80, MAT.slab, true, true);
     addBox(g, -1.35, y - SLAB_T, 3.35, 1.35, SLAB_T, 5.45, MAT.slab, true, true);
-    addBox(g, -13.425, y + 0.01, 0.15, 11.90, 0.02, 8.50, MAT.floorGarage, false, true);
-    // Pilares estruturais da garagem
-    for (const px of [-13.2, -9.2, -5.2, -1.5]) {
+    addBox(g, -5.20, y + 0.01, 0.15, 3.85, 0.02, 8.50, MAT.slabTop, false, true);
+    addBox(g, -1.35, y + 0.01, 3.35, 1.35, 0.02, 5.30, MAT.slabTop, false, true);
+
+    // Fechamento em muro/alvenaria sob a laje ampliada da garagem (y = 0..5.50: frontal, laterais Norte/Sul e fechamentos traseiros dos recuos)
+    addBox(g, -18.50, 0, -4.00, 0.24, y - SLAB_T, 16.50, MAT.facadeWhite, true, true); // Frente (encosta)
+    addBox(g, -18.50, 0, -4.00, 13.30, y - SLAB_T, 0.22, MAT.facadeWhite, true, true); // Muro lateral Norte
+    addBox(g, -18.50, 0, 12.28, 13.30, y - SLAB_T, 0.22, MAT.facadeWhite, true, true); // Muro lateral Sul
+    addBox(g, -5.42, 0, -4.00, 0.22, y - SLAB_T, 4.00, MAT.facadeWhite, true, true);   // Muro traseiro recuo Norte
+    addBox(g, -5.42, 0, 8.80, 0.22, y - SLAB_T, 3.70, MAT.facadeWhite, true, true);    // Muro traseiro recuo Sul
+
+    // Pilares estruturais da garagem sob o corpo do prédio (X = -13.2, -9.2, -5.2)
+    for (const px of [-13.2, -9.2, -5.2]) {
       for (const pz of [0.20, 4.40, 8.45]) {
         addBox(g, px, y, pz, 0.30, CEIL_H, 0.30, MAT.facadeWhite, true, true);
       }
     }
-    // Paredes parciais + muretas de ventilação da garagem (Norte e Sul)
-    addBox(g, -13.425, y, 0.0, 12.075, 1.05, 0.16, MAT.facadeWhite, true, true);
-    addBox(g, -13.425, y, 8.64, 13.425, 1.05, 0.16, MAT.facadeWhite, true, true);
-
-    // Faixas amarelas de vagas + 3 carros estacionados na garagem
-    for (const vz of [2.85, 5.75]) {
-      addBox(g, -11.5, y + 0.03, vz, 4.6, 0.01, 0.08, MAT.parkingLine, false, false);
-      addBox(g, -6.2, y + 0.03, vz, 4.4, 0.01, 0.08, MAT.parkingLine, false, false);
+    // Pilares de borda nos recuos Norte/Sul da garagem
+    for (const px of [-13.2, -9.2, -5.45]) {
+      addBox(g, px, y, -3.96, 0.28, 1.25, 0.28, MAT.facadeWhite, true, true);
+      addBox(g, px, y, 12.18, 0.28, 1.25, 0.28, MAT.facadeWhite, true, true);
     }
-    addGarageCar(g, -9.2, y, 1.45, MAT.carWhite);
-    addGarageCar(g, -9.2, y, 7.15, MAT.carDark);
-    addGarageCar(g, -4.1, y, 7.15, MAT.carRed);
 
-    // Rampa de veículos descendo da R. Monsenhor Gaspar Sadoc (X = -18.5, y = 8.55) até a Garagem (X = -13.425, y = 5.70)
+    // Contenção frontal contra a encosta da R. Mons. Gaspar Sadoc (X = -18.50, deixando livre o vão da rampa Z = 8.80..12.40)
+    addBox(g, -18.50, y, -4.00, 0.22, CEIL_H, 12.80, MAT.facadeWhite, true, true);
+    // Muretas perimetrais da garagem (Norte em Z = -4.00 e Sul em Z = 12.34)
+    addBox(g, -18.50, y, -4.00, 13.30, 1.15, 0.16, MAT.facadeWhite, true, true);
+    addBox(g, -13.425, y, 12.34, 8.225, 1.15, 0.16, MAT.facadeWhite, true, true);
+    // Fechamento traseiro da garagem em X = -5.20 (muretas nos recuos + parede com acesso ao hall da escada)
+    addBox(g, -5.36, y, -4.00, 0.16, 1.15, 4.00, MAT.facadeWhite, true, true);
+    addBox(g, -5.36, y, 8.80, 0.16, 1.15, 3.70, MAT.facadeWhite, true, true);
+    addBox(g, -5.36, y, 0.0, 0.16, CEIL_H, 2.55, MAT.facadeWhite, true, true);
+    addBox(g, -5.36, y, 3.85, 0.16, CEIL_H, 4.95, MAT.facadeWhite, true, true);
+    addBox(g, -5.36, y + 2.15, 2.55, 0.16, CEIL_H - 2.15, 1.30, MAT.facadeWhite, true, true);
+
+    // Faixas amarelas de vagas + carros estacionados na garagem ampliada
+    // Faixa Norte (Z = -3.70..-0.20)
+    for (const vx of [-15.8, -12.6, -9.4, -6.2]) {
+      addBox(g, vx, y + 0.03, -3.70, 0.08, 0.01, 3.30, MAT.parkingLine, false, false);
+    }
+    // Faixa sob o prédio e área frontal (Z = 0.60..8.10)
+    for (const vz of [2.95, 5.75]) {
+      addBox(g, -17.6, y + 0.03, vz, 4.1, 0.01, 0.08, MAT.parkingLine, false, false);
+      addBox(g, -10.8, y + 0.03, vz, 4.6, 0.01, 0.08, MAT.parkingLine, false, false);
+    }
+    // Vagas lado Sul após a chegada da rampa (Z = 8.95..12.10)
+    addBox(g, -9.8, y + 0.03, 9.00, 4.2, 0.01, 0.08, MAT.parkingLine, false, false);
+
+    addGarageCar(g, -15.5, y, 1.55, MAT.carWhite);
+    addGarageCar(g, -15.5, y, 7.10, MAT.carDark);
+    addGarageCar(g, -8.5, y, 1.55, MAT.carRed);
+    addGarageCar(g, -8.5, y, 7.10, MAT.carWhite);
+    addGarageCar(g, -7.8, y, 10.60, MAT.carDark);
+
+    // === RAMPA DE VEÍCULOS (encostada no muro Sul: Z = 8.80..12.40, descendo da rua X = -18.50 até a garagem X = -13.425) ===
     {
-      const rx1 = -18.5;
+      const rx1 = -18.50;
       const rx2 = -13.425;
       const rampLen = Math.hypot(rx2 - rx1, FLOOR_H);
       const rampAng = Math.atan2(FLOOR_H, rx2 - rx1);
-      const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.22, 3.60), MAT.floorGarage);
-      rampMesh.position.set(toX((rx1 + rx2) / 2), y + FLOOR_H / 2 - 0.11, toZ(6.70));
+      const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.22, 3.56), MAT.floorGarage);
+      rampMesh.position.set(toX((rx1 + rx2) / 2), y + FLOOR_H / 2 - 0.11, toZ(10.60));
       rampMesh.rotation.z = -rampAng;
       rampMesh.castShadow = true;
       rampMesh.receiveShadow = true;
       g.add(rampMesh);
 
-      // Mureta lateral da rampa
-      for (const rz of [4.85, 8.55]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.85, 0.14), MAT.facadeWhite);
+      // Muretas laterais da rampa (interna em Z = 8.82 e externa no muro Sul em Z = 12.38)
+      for (const rz of [8.82, 12.38]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.88, 0.16), MAT.facadeWhite);
         rail.position.set(toX((rx1 + rx2) / 2), y + FLOOR_H / 2 + 0.35, toZ(rz));
         rail.rotation.z = -rampAng;
         rail.castShadow = true;
+        rail.receiveShadow = true;
         g.add(rail);
       }
     }
@@ -675,11 +998,13 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     addBox(g, 9.175, y - SLAB_T, 2.25, 4.25, SLAB_T, 6.55, MAT.slab, true, true);
     addBox(g, -13.425, y - SLAB_T, 2.25, 4.25, SLAB_T, 6.55, MAT.slab, true, true);
 
-    // Piso do Salão de Festas (lado Poente, alinhado com as varandas em X = 9.175)
+    // Piso do Salão de Festas (lado Poente + ala Sul ao lado do Hall e Acesso à Escada)
     addBox(g, 1.35, y + 0.01, 0.15, 7.75, 0.02, 8.50, MAT.floorSalao, false, true);
     addBox(g, 9.10, y + 0.01, 2.30, 4.20, 0.02, 6.35, MAT.floorSalao, false, true);
-    // Piso do Playground / Portaria (lado Nascente, também respeitando o recorte em X = -9.175)
-    addBox(g, -9.10, y + 0.01, 0.15, 7.75, 0.02, 8.50, MAT.floorPlay, false, true);
+    addBox(g, -5.05, y + 0.01, 4.55, 6.40, 0.02, 4.10, MAT.floorSalao, false, true);
+    // Piso do Playground / Portaria + Hall (lado Nascente, respeitando o recorte em X = -9.175)
+    addBox(g, -9.10, y + 0.01, 0.15, 4.00, 0.02, 8.50, MAT.floorPlay, false, true);
+    addBox(g, -5.10, y + 0.01, 0.15, 3.75, 0.02, 4.35, MAT.floorPlay, false, true);
     addBox(g, -13.30, y + 0.01, 2.30, 4.20, 0.02, 6.35, MAT.floorPlay, false, true);
 
     buildStairCoreLevel(g, y, true, false);
@@ -691,19 +1016,40 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
       }
     }
     for (const px of [-13.25, 13.15]) {
-      for (const pz of [2.25, 4.35, 8.50]) {
+      const zList = px < 0 ? [2.25, 5.85, 8.50] : [2.25, 4.35, 8.50]; // No lado Nascente, mantém livre o vão da porta Blindex (Z = 3.25..5.65)
+      for (const pz of zList) {
         addBox(g, px, y, pz, 0.28, CEIL_H, 0.28, MAT.facadeWhite, true, true);
       }
     }
 
-    // === SALÃO DE FESTAS (Poente: alinhado com o tamanho das varandas em X = 9.175, aberto com balaustrada amadeirada antiga!) ===
-    // Face Norte alinhada com a varanda (X = 1.60..9.10) + recorte da varanda + face sob a suíte + face Sul
-    addWoodBalustrade(g, y, 1.60, 0.08, 9.10, 0.08);
-    addWoodBalustrade(g, y, 9.08, 0.08, 9.08, 2.28);
-    addWoodBalustrade(g, y, 9.10, 2.28, 13.28, 2.28);
-    addWoodBalustrade(g, y, 1.60, 8.64, 13.28, 8.64);
+    // === SALÃO DE FESTAS (Poente: paredes fechadas no lado Norte + vão da varanda com mureta e balaustrada — fiel à foto real!) ===
+    // Parede Norte fechada da escada até o início da varanda (X = 1.35..7.08, Z = 0.06)
+    addBox(g, 1.35, y, 0.06, 5.73, CEIL_H, 0.16, MAT.facadeWhite, true, true);
+    // Vão aberto da varanda do Salão em L (Z = 0.08 e lateral X = 9.08) com mureta branca (0,56 m) + balaustrada de madeira
+    addWoodBalustrade(g, y, 7.08, 0.08, 9.10, 0.08, 0.56, MAT.facadeWhite);
+    addWoodBalustrade(g, y, 9.08, 0.08, 9.08, 2.28, 0.56, MAT.facadeWhite);
+    // Parede fechada sob a suíte (Z = 2.24, X = 9.02..13.38)
+    addBox(g, 9.02, y, 2.24, 4.36, CEIL_H, 0.16, MAT.facadeWhite, true, true);
+    // Face Sul do Salão (voltada para a casa vizinha, Z = 8.64, X = 1.35..13.42):
+    // Paredes brancas fechadas intercaladas com 3 vãos abertos com balaustrada de madeira (fiel à foto real!)
+    addBox(g, 1.35, y, 8.64, 1.70, CEIL_H, 0.16, MAT.facadeWhite, true, true);             // X = 1.35..3.05
+    addWoodBalustrade(g, y, 3.05, 8.66, 4.55, 8.66);                                       // Vão 1 (X = 3.05..4.55)
+    addBox(g, 4.55, y, 8.64, 2.30, CEIL_H, 0.16, MAT.facadeWhite, true, true);             // X = 4.55..6.85
+    addWoodBalustrade(g, y, 6.85, 8.66, 8.85, 8.66);                                       // Vão 2 (X = 6.85..8.85)
+    addBox(g, 8.85, y, 8.64, 2.35, CEIL_H, 0.16, MAT.facadeWhite, true, true);             // X = 8.85..11.20
+    addWoodBalustrade(g, y, 11.20, 8.66, 12.50, 8.66);                                     // Vão 3 (X = 11.20..12.50)
+    addBox(g, 12.50, y, 8.64, 0.92, CEIL_H, 0.16, MAT.facadeWhite, true, true);            // X = 12.50..13.42
+    addBox(g, 1.35, y + CEIL_H - 0.34, 8.64, 12.07, 0.34, 0.16, MAT.facadeWhite, true, true); // Verga superior Sul
     // Jardim / Floreira na área da varanda do Salão de Festas (igual ao Apto 22!)
     addBalconyPlanter(g, y, 1);
+    // 2 poltronas rústicas de madeira com almofada encostadas na parede Norte (foto real do Salão!)
+    for (const cx of [5.35, 6.25]) {
+      addBox(g, cx, y + 0.34, 0.30, 0.76, 0.08, 0.72, MAT.darkWoodGate, true, true);
+      addBox(g, cx + 0.06, y + 0.42, 0.34, 0.64, 0.10, 0.64, MAT.cushionLight, true, true);
+      addBox(g, cx, y + 0.42, 0.24, 0.76, 0.60, 0.08, MAT.darkWoodGate, true, true);
+      addBox(g, cx, y, 0.26, 0.08, 0.62, 0.74, MAT.darkWoodGate, true, true);
+      addBox(g, cx + 0.68, y, 0.26, 0.08, 0.62, 0.74, MAT.darkWoodGate, true, true);
+    }
     // Fechamento da parede Leste (sob os 3 arcos da suíte) com 2 vãos abertos com balaustrada amadeirada (alinhados aos vãos 1 e 3!)
     addBox(g, 13.28, y, 2.25, 0.14, CEIL_H, 0.85, MAT.facadeWhite, true, true);
     addWoodBalustrade(g, y, 13.30, 3.10, 13.30, 4.90);
@@ -713,8 +1059,7 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     // Verga superior emoldurando os vãos do Salão de Festas
     addBox(g, 13.28, y + CEIL_H - 0.38, 2.25, 0.14, 0.38, 6.55, MAT.facadeWhite, true, true);
 
-    // Bancada / bar do salão de festas + 3 mesas redondas
-    addBox(g, 2.40, y, 6.90, 3.60, 0.98, 0.65, MAT.woodWarm, true, true);
+    // 3 mesas redondas no Salão de Festas (bancada antiga removida; bar real + cozinha + banheiros modelados na ala Sul-Oeste!)
     for (const [mx, mz] of [[5.8, 3.2], [8.1, 3.8], [8.2, 6.2]]) {
       const top = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.05, 18), MAT.facadeWhite);
       top.position.set(toX(mx), y + 0.76, toZ(mz));
@@ -725,30 +1070,380 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
       g.add(leg);
     }
 
-    // === PLAYGROUND + PORTARIA (Nascente: respeitando o recorte em X = -9.175) ===
-    // Guarda-corpo metálico branco nas laterais abertas do playground
-    addBox(g, -9.175, y, 0.06, 7.675, 1.05, 0.08, MAT.whiteMetal, false, true);
-    addBox(g, -9.175, y, 0.06, 0.08, 1.05, 2.25, MAT.whiteMetal, false, true);
-    addBox(g, -13.30, y, 2.25, 4.18, 1.05, 0.08, MAT.whiteMetal, false, true);
-    addBox(g, -13.30, y, 8.66, 11.80, 1.05, 0.08, MAT.whiteMetal, false, true);
-    // Hall envidraçado da Portaria na entrada Nascente (X = -13.35..-10.4, Z = 2.6..5.8)
-    addBox(g, -13.35, y, 2.60, 0.08, CEIL_H, 3.20, MAT.glass, false, false);
-    addBox(g, -12.60, y, 5.20, 1.80, 1.02, 0.55, MAT.woodWarm, true, true); // balcão portaria
-    // Bancos + brinquedo estilizado no Playground
-    addBox(g, -7.80, y, 1.25, 2.20, 0.45, 0.52, MAT.woodWarm, true, true);
-    addBox(g, -7.80, y, 7.15, 2.20, 0.45, 0.52, MAT.woodWarm, true, true);
-    addBox(g, -5.20, y, 4.10, 1.20, 1.35, 1.20, MAT.playAccent, true, true);
-    addBox(g, -5.35, y + 1.35, 3.95, 1.50, 0.14, 1.50, MAT.greenAccent, true, true);
+    // === BAR EM L + COZINHA + 2 BANHEIROS DO SALÃO DE FESTAS (ala Sul-Oeste: X = -5.15..+1.35, Z = 5.55..8.64 — fiel às fotos reais!) ===
+    {
+      // Parede externa Sul fechando o bloco da Cozinha/Banheiros/Bar (Z = 8.64, X = -5.15..+1.50)
+      addBox(g, -5.15, y, 8.64, 6.65, CEIL_H, 0.16, MAT.facadeWhite, true, true);
 
-    // === PASSARELA DE PEDESTRES (nível da R. Mons. Gaspar Sadoc -> Portaria, passando sobre a rampa da garagem!) ===
-    addBox(g, -18.55, y - 0.18, 2.30, 5.20, 0.18, 2.50, MAT.slabTop, true, true);
-    // Guarda-corpo branco na passarela
-    addBox(g, -18.50, y, 2.32, 5.10, 1.02, 0.07, MAT.whiteMetal, false, true);
-    addBox(g, -18.50, y, 4.72, 5.10, 1.02, 0.07, MAT.whiteMetal, false, true);
+      // 1. Balcão de Bar em L revestido em cerâmica bege + tampo de granito + blocos de vidro em losango (X = -1.25..+1.35, Z = 5.55..8.64)
+      addBox(g, 1.12, y, 5.55, 0.24, 1.04, 3.09, MAT.floorSalao, true, true);             // Mureta frontal do bar (face Leste)
+      addBox(g, 1.07, y + 1.04, 5.50, 0.34, 0.045, 3.16, MAT.travertine, true, true);     // Tampo granito frontal
+      addBox(g, -1.25, y, 5.55, 2.37, 1.04, 0.24, MAT.floorSalao, true, true);            // Retorno do bar ao longo do corredor
+      addBox(g, -1.28, y + 1.04, 5.50, 2.40, 0.045, 0.34, MAT.travertine, true, true);    // Tampo granito do retorno
+      // Blocos de vidro translúcido rotacionados em losango na frente do balcão (fotos 2 e 4!)
+      const addGlassDiamond = (gz, gy, size = 0.20) => {
+        const blk = new THREE.Mesh(new THREE.BoxGeometry(0.26, size, size), MAT.frostedGlass);
+        blk.position.set(toX(1.24), y + gy, toZ(gz));
+        blk.rotation.x = Math.PI / 4;
+        g.add(blk);
+      };
+      // Ritmo exato da foto: 1 · losango de 4 · 1 · losango de 4 · 1 ao longo da frente do bar (Z = 5.55..8.64)
+      addGlassDiamond(5.95, 0.44, 0.17);
+      for (const cz of [6.55, 7.65]) {
+        addGlassDiamond(cz, 0.64, 0.17);
+        addGlassDiamond(cz, 0.36, 0.17);
+        addGlassDiamond(cz - 0.14, 0.50, 0.17);
+        addGlassDiamond(cz + 0.14, 0.50, 0.17);
+      }
+      addGlassDiamond(7.10, 0.50, 0.17);
+      addGlassDiamond(8.25, 0.44, 0.17);
 
-    // Faixas verticais padronizadas na fachada de ponta (Poente: vãos vazados do Salão; Nascente: contínuo)
+      // 2. Bloco fechado da Cozinha + 2 Banheiros atrás do bar (X = -5.15..-0.40, Z = 5.65..8.64)
+      // Parede frontal voltada para o bar (X = -0.40) com passa-pratos em arco + portinhola branca veneziana (foto 2!)
+      addBox(g, -0.48, y, 5.65, 0.16, CEIL_H, 0.35, MAT.wallInt, true, true);             // Z = 5.65..6.00
+      addBox(g, -0.48, y, 6.00, 0.16, 1.12, 0.68, MAT.wallInt, true, true);               // Abaixo do arco passa-pratos
+      addBox(g, -0.48, y + 1.72, 6.00, 0.16, CEIL_H - 1.72, 0.68, MAT.wallInt, true, true); // Acima do arco
+      addBox(g, -0.48, y, 6.68, 0.16, CEIL_H, 1.96, MAT.wallInt, true, true);             // Trecho da portinhola até Z = 8.64
+      // Peitoril de granito do passa-pratos em arco + fundo escuro da cozinha
+      addBox(g, -0.50, y + 1.10, 5.96, 0.24, 0.035, 0.76, MAT.travertine, false, true);
+      addBox(g, -0.52, y + 1.13, 6.02, 0.04, 0.58, 0.64, MAT.frame, false, false);
+      // Portinhola dupla branca com venezianas (Z = 7.05..7.95, h = 1.65 m — foto 2!)
+      addBox(g, -0.34, y, 7.05, 0.04, 1.68, 0.90, MAT.facadeWhite, true, true);
+      addBox(g, -0.31, y + 0.02, 7.49, 0.02, 1.64, 0.02, MAT.alumFrame, false, false);
+      addBox(g, -0.31, y + 0.78, 7.42, 0.03, 0.08, 0.12, MAT.alumFrame, false, false);
+
+      // Parede do corredor dos Banheiros (Z = 5.65, X = -5.15..-0.40) com 2 portas dos sanitários (fotos 2 e 3!)
+      addBox(g, -1.25, y, 5.65, 0.93, CEIL_H, 0.16, MAT.wallInt, true, true);             // X = -1.25..-0.32
+      addBox(g, -3.45, y, 5.65, 1.40, CEIL_H, 0.16, MAT.wallInt, true, true);             // Entre porta 1 e porta 2
+      addBox(g, -5.15, y, 5.65, 0.90, CEIL_H, 0.16, MAT.wallInt, true, true);             // X = -5.15..-4.25
+      for (const dx of [-2.05, -4.25]) {
+        addBox(g, dx, y + 2.12, 5.65, 0.80, CEIL_H - 2.12, 0.16, MAT.wallInt, true, true);
+        addBox(g, dx - 0.03, y, 5.63, 0.05, 2.14, 0.20, MAT.whiteMetal, false, true);
+        addBox(g, dx + 0.78, y, 5.63, 0.05, 2.14, 0.20, MAT.whiteMetal, false, true);
+        addBox(g, dx - 0.03, y + 2.09, 5.63, 0.86, 0.05, 0.20, MAT.whiteMetal, false, true);
+        addBox(g, dx + 0.02, y + 0.02, 5.75, 0.76, 2.07, 0.04, MAT.frame, false, false);  // Interior escuro do banheiro
+      }
+      // Extintor vermelho no fundo do corredor dos banheiros (fotos 2 e 3!)
+      const salaoExt = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.42, 12), MAT.extinguisherRed);
+      salaoExt.position.set(toX(-4.72), y + 1.42, toZ(5.55));
+      g.add(salaoExt);
+    }
+
+    // === PLAYGROUND + PORTARIA (Nascente: X = -13.425..-5.15, fiel às fotos play1..play8!) ===
+
+    // 1. Parede frontal da Portaria voltada para o Pontilhão (X = -13.35, Z = 2.25..8.80 — fotos play1, play7, play8)
+    addBox(g, -13.38, y, 2.25, 0.16, CEIL_H, 1.00, MAT.facadeWhite, true, true); // Canto Norte (Z = 2.25..3.25)
+    addBox(g, -13.38, y, 5.65, 0.16, CEIL_H, 1.60, MAT.facadeWhite, true, true); // Trecho entre porta e janela (Z = 5.65..7.25)
+    addBox(g, -13.38, y, 8.00, 0.16, CEIL_H, 0.80, MAT.facadeWhite, true, true); // Canto Sul (Z = 8.00..8.80)
+    addBox(g, -13.38, y + 2.45, 3.25, 0.16, CEIL_H - 2.45, 2.40, MAT.facadeWhite, true, true); // Verga sobre porta Blindex
+    // Porta dupla Blindex de entrada (Z = 3.25..5.65) com faixa amarela de segurança
+    addBox(g, -13.32, y + 0.02, 3.25, 0.04, 2.42, 1.20, MAT.glass, false, false); // Folha fixa/fechada Norte
+    addBox(g, -13.31, y + 1.02, 3.28, 0.055, 0.11, 1.14, MAT.safetyYellow, false, false);
+    // Folha Sul entreaberta para dentro (como em play1 e play8!)
+    {
+      const openLeaf = new THREE.Group();
+      openLeaf.position.set(toX(-13.30), y + 0.02, toZ(5.65));
+      openLeaf.rotation.y = -1.22; // aberta ~70° para dentro
+      const glassPane = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.42, 1.18), MAT.glass);
+      glassPane.position.set(0, 1.21, -0.59);
+      openLeaf.add(glassPane);
+      const yBar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.11, 1.14), MAT.safetyYellow);
+      yBar.position.set(0, 1.00, -0.59);
+      openLeaf.add(yBar);
+      g.add(openLeaf);
+    }
+    // Janela vertical estreita à esquerda da porta (Z = 7.25..8.00 — fotos play1, play8)
+    addBox(g, -13.34, y + 0.02, 7.25, 0.06, 2.55, 0.75, MAT.glass, false, false);
+    addBox(g, -13.36, y + 1.02, 7.25, 0.09, 0.07, 0.75, MAT.alumFrame, false, false);
+    addBox(g, -13.36, y + 2.52, 7.25, 0.09, 0.07, 0.75, MAT.alumFrame, false, false);
+
+    // 2. Fechamento Norte do Play/Portaria (parede fechada em Z = 2.25 + recuo envidraçado com mureta e floreira — fotos play1, play2, play3)
+    addBox(g, -13.35, y, 2.22, 4.20, CEIL_H, 0.16, MAT.facadeWhite, true, true); // Parede direita de play1 (X = -13.35..-9.15)
+    // Recuo Nordeste (X = -9.175, Z = 0.08..2.25): mureta cerâmica + janelão de vidro + floreira externa (foto play2)
+    addBox(g, -9.175, y, 0.08, 0.16, 0.88, 2.18, MAT.facadeWhite, true, true);
+    addBox(g, -9.12, y + 0.88, 0.12, 0.05, CEIL_H - 0.88, 2.10, MAT.glass, false, false);
+    addBox(g, -9.16, y + 1.15, 0.08, 0.10, 0.07, 2.18, MAT.alumFrame, false, false);
+    addBox(g, -9.16, y + CEIL_H - 0.07, 0.08, 0.10, 0.07, 2.18, MAT.alumFrame, false, false);
+    // Floreira externa encostada no recuo (visível em play2)
+    addBox(g, -9.55, y + 0.50, 0.15, 0.38, 0.38, 2.05, MAT.facadeWhite, true, true);
+    addBox(g, -9.50, y + 0.84, 0.22, 0.28, 0.06, 1.90, planterMats.soil, false, true);
+    for (const fz of [0.55, 1.15, 1.70]) {
+      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 1), planterMats.leafMid);
+      bush.position.set(toX(-9.36), y + 1.02, toZ(fz));
+      g.add(bush);
+    }
+    // Fachada Norte do recuo (Z = 0.08, X = -9.175..-5.15): mureta + janelão de vidro (fotos play2, play3)
+    addBox(g, -9.175, y, 0.08, 4.025, 0.88, 0.16, MAT.facadeWhite, true, true);
+    addBox(g, -9.10, y + 0.88, 0.13, 3.92, CEIL_H - 0.88, 0.05, MAT.glass, false, false);
+    addBox(g, -9.175, y + 1.15, 0.09, 4.025, 0.07, 0.10, MAT.alumFrame, false, false);
+    addBox(g, -9.175, y + CEIL_H - 0.07, 0.09, 4.025, 0.07, 0.10, MAT.alumFrame, false, false);
+
+    // 3. Parede Sul do Play/Portaria com 2 janelões de vidro (fosco embaixo, transparente em cima — foto play6)
+    addBox(g, -13.35, y, 8.64, 1.20, CEIL_H, 0.16, MAT.facadeWhite, true, true); // X = -13.35..-12.15
+    addBox(g, -9.95, y, 8.64, 1.60, CEIL_H, 0.16, MAT.facadeWhite, true, true);  // X = -9.95..-8.35
+    addBox(g, -6.05, y, 8.64, 0.90, CEIL_H, 0.16, MAT.facadeWhite, true, true);  // X = -6.05..-5.15
+    for (const [wx, ww] of [[-12.15, 2.20], [-8.35, 2.30]]) {
+      addBox(g, wx, y + 0.04, 8.69, ww, 1.02, 0.05, MAT.frostedGlass, false, false);
+      addBox(g, wx, y + 1.06, 8.69, ww, 1.52, 0.05, MAT.glass, false, false);
+      addBox(g, wx, y + 1.04, 8.67, ww, 0.06, 0.09, MAT.alumFrame, false, false);
+      addBox(g, wx, y + 2.58, 8.67, ww, 0.06, 0.09, MAT.alumFrame, false, false);
+      addBox(g, wx + ww * 0.5 - 0.025, y + 1.06, 8.67, 0.05, 1.52, 0.08, MAT.alumFrame, false, false);
+    }
+
+    // === PAREDES INTERNAS DO PAVIMENTO (Play/Portaria × Hall × Acesso Escada × Salão de Festas) ===
+    // 1. Parede transversal em X = -5.15 separando Play/Portaria do Salão (Sul) e do Hall (Norte, com Portão de Madeira!)
+    addBox(g, -5.15, y, 4.42, 0.16, CEIL_H, 4.24, MAT.wallInt, true, true);              // Play × Salão (Z = 4.42..8.66 — foto play5)
+    addBox(g, -5.15, y, 0.08, 0.16, CEIL_H, 1.57, MAT.wallInt, true, true);              // Play × Hall trecho Norte
+    addBox(g, -5.15, y, 3.85, 0.16, CEIL_H, 0.57, MAT.wallInt, true, true);              // Play × Hall trecho Sul
+    // Pórtico branco saliente + Portão duplo de madeira marrom escura com ripas recortadas e vidro (Z = 1.65..3.85 — fotos play3, play4!)
+    addBox(g, -5.28, y, 1.52, 0.30, CEIL_H, 0.22, MAT.facadeWhite, true, true);          // Batente esquerdo
+    addBox(g, -5.28, y, 3.76, 0.30, CEIL_H, 0.22, MAT.facadeWhite, true, true);          // Batente direito
+    addBox(g, -5.28, y + 2.22, 1.52, 0.30, CEIL_H - 2.22, 2.46, MAT.facadeWhite, true, true); // Verga superior
+    // Folhas do portão de madeira marrom (Z = 1.74..3.76, h = 2.22 m)
+    addBox(g, -5.14, y + 0.02, 1.74, 0.06, 2.20, 0.12, MAT.darkWoodGate, true, true);    // Montante Norte
+    addBox(g, -5.14, y + 0.02, 2.72, 0.06, 2.20, 0.10, MAT.darkWoodGate, true, true);    // Montante central
+    addBox(g, -5.14, y + 0.02, 3.64, 0.06, 2.20, 0.12, MAT.darkWoodGate, true, true);    // Montante Sul
+    addBox(g, -5.14, y + 0.02, 1.74, 0.06, 0.14, 2.02, MAT.darkWoodGate, true, true);    // Travessa inferior
+    addBox(g, -5.14, y + 1.02, 1.74, 0.06, 0.14, 2.02, MAT.darkWoodGate, true, true);    // Travessa média
+    addBox(g, -5.14, y + 2.08, 1.74, 0.06, 0.14, 2.02, MAT.darkWoodGate, true, true);    // Travessa superior
+    addBox(g, -5.12, y + 0.14, 1.84, 0.02, 1.96, 1.82, MAT.glass, false, false);         // Vidro interno do portão
+    for (const bz of [2.00, 2.22, 2.46, 3.00, 3.24, 3.48]) {
+      addBox(g, -5.14, y + 0.14, bz, 0.05, 1.94, 0.07, MAT.darkWoodGate, true, false);   // Ripas verticais recortadas
+      addBox(g, -5.15, y + 0.50, bz - 0.02, 0.07, 0.24, 0.11, MAT.darkWoodGate, false, false);
+      addBox(g, -5.15, y + 1.50, bz - 0.02, 0.07, 0.24, 0.11, MAT.darkWoodGate, false, false);
+    }
+    // Capacho na frente do portão de madeira (foto play4)
+    addBox(g, -5.88, y + 0.03, 2.75, 0.52, 0.015, 0.80, MAT.doormat, false, true);
+
+    // 2. Parede externa Norte do Hall (Z = 0.08, X = -5.15..-1.50) com janela quadriculada 4x4 (fotos 1 e 2!)
+    {
+      const hwx = -4.65;
+      const hww = 1.25;
+      const hwy = 1.15;
+      const hwh = 1.12;
+      addBox(g, -5.15, y, 0.08, hwx - (-5.15), CEIL_H, 0.16, MAT.facadeWhite, true, true);
+      addBox(g, hwx + hww, y, 0.08, -1.50 - (hwx + hww), CEIL_H, 0.16, MAT.facadeWhite, true, true);
+      addBox(g, hwx, y, 0.08, hww, hwy, 0.16, MAT.facadeWhite, true, true);
+      addBox(g, hwx, y + hwy + hwh, 0.08, hww, CEIL_H - (hwy + hwh), 0.16, MAT.facadeWhite, true, true);
+      addBox(g, hwx - 0.02, y + hwy - 0.02, 0.06, hww + 0.04, 0.035, 0.22, MAT.stair, false, true);
+      addBox(g, hwx, y + hwy, 0.14, hww, hwh, 0.03, MAT.glass, false, false);
+      for (let c = 0; c <= 4; c++) {
+        const cx = hwx + (hww * c) / 4 - (c === 4 ? 0.035 : 0);
+        addBox(g, cx, y + hwy, 0.13, 0.035, hwh, 0.05, MAT.whiteMetal, false, false);
+      }
+      for (let r = 0; r <= 4; r++) {
+        const ry = hwy + (hwh * r) / 4 - (r === 4 ? 0.035 : 0);
+        addBox(g, hwx, y + ry, 0.13, hww, 0.035, 0.05, MAT.whiteMetal, false, false);
+      }
+    }
+
+    // 3. Parede longitudinal central (Z = 4.42, X = -5.15..+1.50) separando Salão × Hall / Acesso Escada
+    addBox(g, -5.15, y, 4.42, 6.65, CEIL_H, 0.16, MAT.wallInt, true, true);
+    // Revestimento cinza grafite na face do Hall da parede Sul (fotos 1 e 3!)
+    addBox(g, -4.98, y, 4.40, 3.45, CEIL_H, 0.025, MAT.hallAccentGray, false, true);
+
+    // 4. Vão em ARCO PLENO entre o Hall e o Acesso à Escada (X = -1.50, Z = 2.45..4.42 — foto 4!)
+    {
+      const wallZ0 = 2.45;
+      const wallLen = 1.97; // Z = 2.45..4.42
+      const archCenterLocal = 1.00; // Z = 3.45
+      const archHalfW = 0.54;       // vão de 1,08 m (Z = 2.91..3.99)
+      const archSpringY = 1.72;     // topo do arco em y = 1.72 + 0.54 = 2.26 m
+      const s = new THREE.Shape();
+      s.moveTo(0, 0);
+      s.lineTo(archCenterLocal - archHalfW, 0);
+      s.lineTo(archCenterLocal - archHalfW, archSpringY);
+      s.absarc(archCenterLocal, archSpringY, archHalfW, Math.PI, 0, true);
+      s.lineTo(archCenterLocal + archHalfW, 0);
+      s.lineTo(wallLen, 0);
+      s.lineTo(wallLen, CEIL_H);
+      s.lineTo(0, CEIL_H);
+      s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: false });
+      geo.rotateY(-Math.PI / 2);
+      const archWall = new THREE.Mesh(geo, MAT.wallInt);
+      archWall.position.set(toX(-1.35), y, toZ(wallZ0));
+      archWall.castShadow = true;
+      archWall.receiveShadow = true;
+      g.add(archWall);
+      // Soleira de mármore + capacho marrom na entrada do arco (foto 4)
+      addBox(g, -1.52, y + 0.015, 2.91, 0.19, 0.02, 1.08, MAT.stair, false, true);
+      addBox(g, -2.06, y + 0.025, 2.98, 0.50, 0.015, 0.94, MAT.doormat, false, true);
+    }
+
+    // 5. Portal de acesso da Escada para o Salão de Festas (X = +1.35, Z = 2.45..4.42 — foto 5!)
+    addBox(g, 1.35, y, 2.45, 0.15, CEIL_H, 0.60, MAT.wallInt, true, true);              // Z = 2.45..3.05
+    addBox(g, 1.35, y, 4.05, 0.15, CEIL_H, 0.37, MAT.wallInt, true, true);              // Z = 4.05..4.42
+    addBox(g, 1.35, y + 2.20, 3.05, 0.15, CEIL_H - 2.20, 1.00, MAT.wallInt, true, true); // Verga superior
+    // Alisar em madeira marrom escura emoldurando a entrada do Salão + soleira de mármore + capacho (foto 5!)
+    addBox(g, 1.33, y, 3.02, 0.19, 2.22, 0.06, MAT.doorDarkFrame, true, true);
+    addBox(g, 1.33, y, 4.02, 0.19, 2.22, 0.06, MAT.doorDarkFrame, true, true);
+    addBox(g, 1.33, y + 2.16, 3.02, 0.19, 0.06, 1.06, MAT.doorDarkFrame, true, true);
+    addBox(g, 1.33, y + 0.015, 3.06, 0.19, 0.02, 0.96, MAT.stair, false, true);
+    addBox(g, 0.78, y + 0.025, 3.16, 0.50, 0.015, 0.76, MAT.doormat, false, true);
+
+    // === MOBILIÁRIO REAL DO HALL (2 poltronas vermelhas, aparador travertino, mesinha de centro, vaso grande — fotos 1..3!) ===
+    {
+      const addRedArmchair = (ax, az, rotY) => {
+        const chair = new THREE.Group();
+        chair.position.set(toX(ax), y, toZ(az));
+        chair.rotation.y = rotY;
+        const mk = (w, h, d, lx, ly, lz) => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), MAT.armchairRed);
+          m.position.set(lx, ly, lz);
+          m.castShadow = true;
+          m.receiveShadow = true;
+          chair.add(m);
+        };
+        mk(0.76, 0.36, 0.72, 0, 0.18, 0);       // Base + assento
+        mk(0.76, 0.44, 0.16, 0, 0.54, -0.28);   // Encosto
+        mk(0.14, 0.30, 0.68, -0.31, 0.44, 0.02); // Braço esquerdo
+        mk(0.14, 0.30, 0.68, 0.31, 0.44, 0.02);  // Braço direito
+        g.add(chair);
+      };
+      addRedArmchair(-4.35, 1.05, 0.65);  // Poltrona vermelha perto da janela/portão (fotos 1, 2)
+      addRedArmchair(-2.20, 1.15, -0.55); // Poltrona vermelha do canto Leste (foto 2)
+
+      // Aparador em travertino/mármore encostado na parede cinza grafite (fotos 1, 3)
+      addBox(g, -4.15, y + 0.76, 3.96, 1.45, 0.05, 0.40, MAT.travertine, true, true); // Tampo
+      addBox(g, -3.95, y, 4.02, 0.12, 0.76, 0.30, MAT.travertine, true, true);        // Pé esquerdo
+      addBox(g, -3.02, y, 4.02, 0.12, 0.76, 0.30, MAT.travertine, true, true);        // Pé direito
+      // Vasinho de girassóis sobre o aparador + quadro geométrico acima (foto 3)
+      const sfVase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 10), MAT.alumFrame);
+      sfVase.position.set(toX(-3.45), y + 0.88, toZ(4.15));
+      g.add(sfVase);
+      const sfTop = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 1), MAT.sunflowerYellow);
+      sfTop.scale.set(1.2, 0.75, 1.0);
+      sfTop.position.set(toX(-3.45), y + 1.00, toZ(4.15));
+      g.add(sfTop);
+      addBox(g, -3.65, y + 1.48, 4.37, 0.38, 0.48, 0.03, MAT.facadeWhite, false, false);
+      addBox(g, -3.57, y + 1.56, 4.36, 0.22, 0.26, 0.02, MAT.sunflowerYellow, false, false);
+
+      // Mesinha de centro quadrada em madeira escura com tampo bege + vasinho de flores (fotos 1, 2)
+      addBox(g, -3.72, y + 0.38, 1.78, 0.62, 0.05, 0.62, MAT.darkWoodGate, true, true);
+      addBox(g, -3.62, y + 0.43, 1.88, 0.42, 0.015, 0.42, MAT.travertine, false, true);
+      addBox(g, -3.70, y + 0.08, 1.80, 0.58, 0.04, 0.58, MAT.darkWoodGate, true, true);
+      for (const [lx, lz] of [[-3.70, 1.80], [-3.16, 1.80], [-3.70, 2.34], [-3.16, 2.34]]) {
+        addBox(g, lx, y, lz, 0.05, 0.42, 0.05, MAT.darkWoodGate, true, false);
+      }
+      const cFlower = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), MAT.armchairRed);
+      cFlower.position.set(toX(-3.41), y + 0.54, toZ(2.09));
+      g.add(cFlower);
+
+      // Vaso redondo branco grande com zamioculca entre as duas poltronas vermelhas (fotos 1, 2)
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), MAT.facadeWhite);
+      bowl.scale.set(1, 0.85, 1);
+      bowl.position.set(toX(-3.30), y + 0.22, toZ(0.75));
+      bowl.castShadow = true;
+      g.add(bowl);
+      const zz = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 1), planterMats.leafDark);
+      zz.scale.set(1.25, 1.15, 1.0);
+      zz.position.set(toX(-3.30), y + 0.72, toZ(0.75));
+      zz.castShadow = true;
+      g.add(zz);
+
+      // 2 quadrinhos na parede Norte do Hall (foto 2)
+      for (const qx of [-2.95, -2.35]) {
+        addBox(g, qx, y + 1.58, 0.25, 0.34, 0.34, 0.03, MAT.frame, false, false);
+        addBox(g, qx + 0.04, y + 1.62, 0.26, 0.26, 0.26, 0.025, MAT.facadeWhite, false, false);
+      }
+
+      // Luminária pendente cilíndrica no teto do Hall (fotos 1, 2)
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.45, 8), MAT.alumFrame);
+      cord.position.set(toX(-3.35), y + CEIL_H - 0.22, toZ(2.25));
+      g.add(cord);
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.24, 14), MAT.glassClear);
+      shade.position.set(toX(-3.35), y + CEIL_H - 0.52, toZ(2.25));
+      g.add(shade);
+    }
+
+    // === MOBILIÁRIO REAL DO PLAY / PORTARIA (fiel às fotos play1..play6!) ===
+    const addPottedPlant = (px, pz, scale = 1.0) => {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.20 * scale, 0.14 * scale, 0.34 * scale, 12), MAT.facadeWhite);
+      pot.position.set(toX(px), y + 0.17 * scale, toZ(pz));
+      pot.castShadow = true;
+      g.add(pot);
+      const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28 * scale, 1), planterMats.leafMid);
+      foliage.scale.set(1, 1.35, 1);
+      foliage.position.set(toX(px), y + 0.56 * scale, toZ(pz));
+      foliage.castShadow = true;
+      g.add(foliage);
+    };
+    addPottedPlant(-12.75, 2.75, 0.95); // canto direito da porta Blindex (play1)
+    addPottedPlant(-12.85, 6.35, 0.75); // entre porta e janela (play1)
+    addPottedPlant(-12.55, 8.15, 1.10); // canto esquerdo da janela (play1)
+    addPottedPlant(-5.70, 1.10, 0.90);  // à esquerda do portão de madeira (play3/play4)
+    addPottedPlant(-5.65, 4.10, 0.95);  // à direita do portão de madeira (play4/play5)
+    addPottedPlant(-5.65, 8.20, 1.25);  // ficus grande no canto Sul (play5)
+
+    // Mesa redonda metálica + 3 cadeiras de alumínio na entrada esquerda (foto play1)
+    {
+      const tx = -10.85, tz = 7.15;
+      const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.04, 18), MAT.alumFrame);
+      tTop.position.set(toX(tx), y + 0.74, toZ(tz));
+      tTop.castShadow = true;
+      g.add(tTop);
+      const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.20, 0.72, 12), MAT.frame);
+      tLeg.position.set(toX(tx), y + 0.36, toZ(tz));
+      g.add(tLeg);
+      for (const [cx, cz] of [[-10.15, 7.15], [-11.20, 6.45], [-11.20, 7.85]]) {
+        addBox(g, cx - 0.22, y + 0.42, cz - 0.22, 0.44, 0.05, 0.44, MAT.alumFrame, true, true);
+        addBox(g, cx - 0.22, y, cz - 0.22, 0.04, 0.44, 0.04, MAT.alumFrame, false, false);
+        addBox(g, cx + 0.18, y, cz - 0.22, 0.04, 0.44, 0.04, MAT.alumFrame, false, false);
+        addBox(g, cx - 0.22, y, cz + 0.18, 0.04, 0.44, 0.04, MAT.alumFrame, false, false);
+        addBox(g, cx + 0.18, y, cz + 0.18, 0.04, 0.44, 0.04, MAT.alumFrame, false, false);
+      }
+    }
+
+    // Banco de madeira rústico com almofada + mesinha de centro com samambaia + 2 quadros azuis na parede X = -5.15 (foto play5!)
+    addBox(g, -6.10, y + 0.34, 5.45, 0.72, 0.08, 1.85, MAT.darkWoodGate, true, true);  // Assento
+    addBox(g, -6.06, y + 0.42, 5.52, 0.64, 0.10, 1.71, MAT.cushionLight, true, true);  // Almofada clara
+    addBox(g, -5.44, y + 0.42, 5.45, 0.08, 0.62, 1.85, MAT.darkWoodGate, true, true);  // Encosto
+    addBox(g, -6.10, y, 5.45, 0.72, 0.62, 0.08, MAT.darkWoodGate, true, true);         // Braço Norte
+    addBox(g, -6.10, y, 7.22, 0.72, 0.62, 0.08, MAT.darkWoodGate, true, true);         // Braço Sul
+    // Mesinha de centro + samambaia (foto play5)
+    addBox(g, -7.15, y + 0.42, 5.65, 0.56, 0.06, 0.85, MAT.darkWoodGate, true, true);
+    for (const [lx, lz] of [[-7.12, 5.68], [-6.65, 5.68], [-7.12, 6.44], [-6.65, 6.44]]) {
+      addBox(g, lx, y, lz, 0.06, 0.42, 0.06, MAT.darkWoodGate, true, false);
+    }
+    const fern = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), planterMats.leafDark);
+    fern.scale.set(1.2, 0.75, 1.2);
+    fern.position.set(toX(-6.87), y + 0.66, toZ(6.08));
+    g.add(fern);
+    // 2 quadros azuis emoldurados na parede atrás do banco (foto play5)
+    for (const [qz, qh, qw] of [[5.70, 0.62, 0.48], [6.75, 0.46, 0.52]]) {
+      addBox(g, -5.20, y + 1.48, qz, 0.04, qh, qw, MAT.facadeWhite, false, false);
+      addBox(g, -5.21, y + 1.53, qz + 0.05, 0.03, qh - 0.10, qw - 0.10, MAT.paintingBlue, false, false);
+    }
+
+    // === PONTILHÃO DE ACESSO À RUA (R. Mons. Gaspar Sadoc -> Portaria, Z = 3.10..5.80 — fotos play1, play7, play8!) ===
+    addBox(g, -18.55, y - 0.18, 3.10, 5.20, 0.18, 2.70, MAT.slabTop, true, true);
+    addBox(g, -18.50, y + 0.01, 3.24, 5.15, 0.02, 2.42, MAT.floorPlay, false, true);
+    // Capacho na saída externa da porta Blindex (foto play7)
+    addBox(g, -13.95, y + 0.03, 4.75, 0.48, 0.015, 0.76, MAT.doormat, false, true);
+    // Vigas longitudinais sob o pontilhão
+    addBox(g, -18.50, y - 0.42, 3.14, 5.10, 0.24, 0.18, MAT.facadeWhite, true, true);
+    addBox(g, -18.50, y - 0.42, 5.58, 5.10, 0.24, 0.18, MAT.facadeWhite, true, true);
+    // Muretas laterais fechadas de alvenaria creme (h = 0.90 m — fotos play7, play8!)
+    addBox(g, -18.50, y, 3.10, 5.12, 0.90, 0.16, MAT.facadeWhite, true, true);
+    addBox(g, -18.50, y, 5.64, 5.12, 0.90, 0.16, MAT.facadeWhite, true, true);
+    // Cobertura em pérgola metálica branca + policarbonato translúcido (fotos play1, play7, play8!)
+    for (const px of [-18.25, -16.65, -15.05, -13.55]) {
+      addBox(g, px, y + 0.90, 3.14, 0.07, 1.65, 0.07, MAT.whiteMetal, true, false);
+      addBox(g, px, y + 0.90, 5.68, 0.07, 1.65, 0.07, MAT.whiteMetal, true, false);
+      addBox(g, px, y + 2.52, 3.10, 0.07, 0.07, 2.70, MAT.whiteMetal, false, false);
+    }
+    addBox(g, -18.50, y + 2.52, 3.14, 5.12, 0.07, 0.07, MAT.whiteMetal, false, false);
+    addBox(g, -18.50, y + 2.52, 5.68, 5.12, 0.07, 0.07, MAT.whiteMetal, false, false);
+    addBox(g, -18.50, y + 2.52, 4.41, 5.12, 0.06, 0.06, MAT.whiteMetal, false, false);
+    addBox(g, -18.55, y + 2.59, 3.05, 5.20, 0.03, 2.80, MAT.polycarbonate, false, false);
+    // 2 vasos taça brancos na extremidade do pontilhão junto ao portão da rua (fotos play7, play8)
+    addPottedPlant(-18.05, 3.50, 0.85);
+    addPottedPlant(-18.05, 5.38, 0.85);
+
+    // Faixas verticais padronizadas na fachada de ponta (Poente: vãos vazados do Salão; Nascente: modelado acima)
     addEndFacadeLevel(g, y, 1, 'salao');
-    addEndFacadeLevel(g, y, -1, 'solid');
+    addEndFacadeLevel(g, y, -1, 'portaria');
   }
 
   // =====================================================================
@@ -888,16 +1583,18 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
       let surfY = null;
 
       if (mz <= 1.13) {
-        // Patamar intermediário amplo (meio andar k + 0.5, profundidade ~1,00 m)
-        surfY = base + FLOOR_H * 0.5;
+        // Curva em leque (4 degraus: de 6/16 até 10/16 do pé-direito girando ao redor de (0, 1.13))
+        const ang = Math.atan2(1.13 - mz, mx); // 0 (+X) -> PI (-X)
+        const turnU = Math.max(0, Math.min(1, ang / Math.PI));
+        surfY = base + (0.375 + turnU * 0.25) * FLOOR_H;
       } else if (mx >= 0.0) {
-        // 1º Lance (lado +X, largura 1,10 m): sobe indo para Norte (Z: 2.42 -> 1.13)
+        // 1º Lance (lado +X): sobe 6 degraus (0 -> 6/16) indo para Norte (Z: 2.42 -> 1.13)
         const u = Math.max(0, Math.min(1, (2.42 - mz) / (2.42 - 1.13)));
-        surfY = base + u * (FLOOR_H * 0.5);
+        surfY = base + u * 0.375 * FLOOR_H;
       } else {
-        // 2º Lance (lado -X, largura 1,10 m): sobe indo para Sul (Z: 1.13 -> 2.42) até o andar k+1
+        // 2º Lance (lado -X): sobe 6 degraus (10/16 -> 16/16) indo para Sul (Z: 1.13 -> 2.42)
         const u = Math.max(0, Math.min(1, (mz - 1.13) / (2.42 - 1.13)));
-        surfY = base + (0.5 + u * 0.5) * FLOOR_H;
+        surfY = base + (0.625 + u * 0.375) * FLOOR_H;
       }
 
       const d = Math.abs(surfY - currentY);

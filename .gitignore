@@ -9,3 +9,7 @@ assets/**/*.jpg
 assets/**/*.jpeg
 assets/**/*.png
 assets/**/*.heic
+
+# Arquivos compactados (grandes / com fotos com GPS)
+*.zip
+assets/**/*.mp4

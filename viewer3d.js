@@ -11,8 +11,8 @@ import {
   CLOSETS,
 } from './plan-data.js?v=2';
 import { createApartmentCat, createSofaSchedule } from './cat3d.js?v=6';
-import { buildSurroundings3D } from './surroundings3d.js?v=7';
-import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=20';
+import { buildSurroundings3D } from './surroundings3d.js?v=8';
+import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=32';
 
 const CEILING_H = 2.65;
 const DOOR_H = 2.10;
@@ -46,8 +46,11 @@ const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
 scene.environment = envRT.texture;
 scene.environmentIntensity = 0.28;
 
+const DEFAULT_ORBIT_POS = [0, 18.0, 2.4];
+const DEFAULT_ORBIT_TARGET = [0, 0.4, -0.6];
+
 const camera = new THREE.PerspectiveCamera(ORBIT_FOV, 1, 0.05, 240);
-camera.position.set(0, 13.5, 12.0);
+camera.position.set(...DEFAULT_ORBIT_POS);
 
 function applyWalkFov() {
   if (navMode === 'walk') {
@@ -65,7 +68,7 @@ controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI / 2 - 0.04;
 controls.minDistance = 0.55;
 controls.maxDistance = 95;
-controls.target.set(0, 0.5, 0);
+controls.target.set(...DEFAULT_ORBIT_TARGET);
 
 // === TEXTURAS PBR PROCEDURAIS (ALBEDO + BUMP) ===
 function makeWoodTexture() {
@@ -2542,11 +2545,16 @@ function setNavMode(mode, startPos = null, startYaw = null, startFloorY = 0) {
     applyWalkFov();
     groups.ceiling.visible = false;
     toggleCeiling.checked = false;
-    camera.position.set(0, 13.5, 12.0);
-    controls.target.set(0, 0.5, 0);
+    camera.position.set(...DEFAULT_ORBIT_POS);
+    controls.target.set(...DEFAULT_ORBIT_TARGET);
     controls.update();
-    hudHelp.innerHTML = '<span><strong>Maquete:</strong> Arraste para girar · Scroll para zoom · Botão direito para mover</span>';
+    hudHelp.innerHTML = '<span><strong>Maquete:</strong> Arraste para girar · Scroll para zoom · Botão direito para mover · <strong>Clique duplo</strong> para 1ª Pessoa</span>';
   } else {
+    // Ao entrar em 1ª Pessoa, ativa todas as camadas do prédio para completar o cenário (tetos e andares acima)
+    if (!fullBuilding.getLayerState().every(Boolean)) {
+      fullBuilding.setMaxFloor(BUILDING_FLOORS.length - 1);
+      if (typeof syncFloorUI === 'function') syncFloorUI();
+    }
     controls.enabled = false;
     applyWalkFov();
     groups.ceiling.visible = true;
@@ -2619,7 +2627,7 @@ window.addEventListener('blur', () => {
   for (const k of Object.keys(keys)) keys[k] = false;
 });
 
-// Clique duplo ou botão "Travar Mouse (360°)" ativa Pointer Lock
+// Clique duplo: na Maquete entra em 1ª Pessoa exatamente no local clicado; em 1ª Pessoa ativa/desativa Pointer Lock 360°
 function togglePointerLock() {
   if (navMode !== 'walk') return;
   if (document.pointerLockElement === canvas) {
@@ -2629,7 +2637,15 @@ function togglePointerLock() {
   }
 }
 
-canvas.addEventListener('dblclick', togglePointerLock);
+canvas.addEventListener('dblclick', (e) => {
+  if (navMode === 'walk') {
+    togglePointerLock();
+    return;
+  }
+  if (typeof enterWalkAtClientPoint === 'function') {
+    enterWalkAtClientPoint(e.clientX, e.clientY);
+  }
+});
 btnPointerLock.addEventListener('click', togglePointerLock);
 document.addEventListener('pointerlockchange', updateWalkHud);
 
@@ -2680,13 +2696,22 @@ function isBlocked(worldX, worldZ) {
   // Nos andares acima do Térreo (playerFloorY >= 0.90): permite caminhar pelo Salão de Festas, Playground, Garagem, Depósito e demais andares!
   if (playerFloorY >= 0.90) {
     const fIdx = Math.round(playerFloorY / FLOOR_H);
-    // Salão de Festas + Playground (andar 3): amplo e aberto seguindo o recorte das varandas
+    // Salão de Festas + Playground + Pontilhão (andar 3): amplo e aberto seguindo o recorte das varandas
     if (fIdx === 3) {
+      // Permite atravessar o Pontilhão até a rua (X = -18.4..-13.15, Z = 3.25..5.65)
+      if (mx >= -18.40 && mx <= -13.15 && mz >= 3.25 && mz <= 5.65) return false;
       if (mx < -13.15 || mx > 13.15 || mz < 0.25 || mz > 8.50) return true;
       if ((mx > 8.95 || mx < -8.95) && mz < 2.40) return true;
       return false;
     }
-    // Demais andares (22/Depósito, 12/Garagem, 101–302): limites externos do prédio
+    // 1º Subsolo / Garagem ampliada (andar 2): X = -18.25..-5.20, Z = -3.80..12.20
+    if (fIdx === 2) {
+      if (mx >= -18.25 && mx <= -5.20 && mz >= -3.80 && mz <= 12.20) return false;
+      if (mx < -5.20 || mx > 13.15 || mz < 0.25 || mz > 8.55) return true;
+      if (mx > 8.95 && mz < 2.40) return true;
+      return false;
+    }
+    // Demais andares (22/Depósito, 101–302): limites externos do prédio
     if (mx < -13.15 || mx > 13.15 || mz < 0.25 || mz > 8.55) return true;
     if ((mx > 8.95 || mx < -8.95) && mz < 2.40) return true;
     return false;
@@ -2746,10 +2771,191 @@ btnOrbit.addEventListener('click', () => {
   setFollowedCat(-1);
   setNavMode('orbit');
 });
+function getActiveVisibleFloorIdx() {
+  const state = fullBuilding.getLayerState();
+  let highestIdx = -1;
+  state.forEach((v, idx) => {
+    if (v) highestIdx = idx;
+  });
+  if (highestIdx <= 0) return 0;
+  // Se estiver no Prédio Completo (Cobertura = 7), entra pela Portaria/Play (andar 3, nível da rua de cima)
+  if (highestIdx >= 7) return 3;
+  return highestIdx;
+}
+
+function getDefaultSpawnForFloor(floorIdx) {
+  if (floorIdx === 2) return { pos: { x: -11.50, y: 4.40 }, yaw: 1.57 }; // 1º Subsolo · Garagem
+  if (floorIdx === 3) return { pos: { x: -9.50, y: 4.50 }, yaw: 1.57 };  // Portaria / Play olhando p/ Pontilhão
+  return { pos: { x: 6.10, y: 5.10 }, yaw: 0.65 };                        // Aptos (32, 22, 102, 202, 302)
+}
+
 btnWalk.addEventListener('click', () => {
   setFollowedCat(-1);
-  setNavMode('walk');
+  const fIdx = getActiveVisibleFloorIdx();
+  const spawn = getDefaultSpawnForFloor(fIdx);
+  setNavMode('walk', spawn.pos, spawn.yaw, fIdx * FLOOR_H);
+  const fMeta = BUILDING_FLOORS[fIdx];
+  if (fMeta) showCatToast(`🚶 1ª Pessoa · ${fMeta.short}`);
 });
+
+// === STREET VIEW PEGMAN + CLIQUE DUPLO NA MAQUETE PARA ENTRAR EM 1ª PESSOA NO PONTO EXATO ===
+let enterWalkAtClientPoint = null;
+{
+  const pegmanDock = document.getElementById('pegman-dock');
+  const pegmanGhost = document.getElementById('pegman-ghost');
+  const pegmanGhostLabel = document.getElementById('pegman-ghost-label');
+
+  // Marcador 3D no ponto exato do drop (anel brilhante + boneco estilizado)
+  const pegmanMarker = new THREE.Group();
+  pegmanMarker.visible = false;
+  const ringMat = new THREE.MeshBasicMaterial({ color: '#f59e0b', side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.50, 28), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  pegmanMarker.add(ring);
+  const pegMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#b45309', emissiveIntensity: 0.35, roughness: 0.35 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.85, 14), pegMat);
+  body.position.y = 0.45;
+  pegmanMarker.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), pegMat);
+  head.position.y = 1.08;
+  pegmanMarker.add(head);
+  scene.add(pegmanMarker);
+
+  const pegRaycaster = new THREE.Raycaster();
+  const pegNdc = new THREE.Vector2();
+  const pegPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const pegPlaneHit = new THREE.Vector3();
+
+  let isDraggingPegman = false;
+  let pendingDrop = null;
+
+  function isObjTreeVisible(obj) {
+    let cur = obj;
+    while (cur) {
+      if (!cur.visible) return false;
+      cur = cur.parent;
+    }
+    return true;
+  }
+
+  function pickWalkablePointFromClient(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const inside = clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+    if (!inside) return null;
+
+    pegNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pegNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    pegRaycaster.setFromCamera(pegNdc, camera);
+
+    const state = fullBuilding.getLayerState();
+    let maxVisFloor = 0;
+    state.forEach((v, idx) => {
+      if (v) maxVisFloor = idx;
+    });
+    const maxWalkableFloor = Math.min(6, maxVisFloor);
+
+    // Faz raycast apenas nas malhas visíveis do prédio e do térreo (antes de reativar camadas superiores!)
+    const targets = [fullBuilding.root, groups.structure].filter(Boolean);
+    const hits = pegRaycaster.intersectObjects(targets, true).filter(
+      (h) => isObjTreeVisible(h.object) && h.object.geometry && h.point.y >= -0.35
+    );
+
+    let worldPt = null;
+    let floorIdx = getActiveVisibleFloorIdx();
+
+    if (hits.length > 0) {
+      const upHit = hits.find((h) => h.face && h.face.normal.y > 0.55) || hits[0];
+      worldPt = upHit.point;
+      floorIdx = Math.max(0, Math.min(maxWalkableFloor, Math.floor((worldPt.y + 0.45) / FLOOR_H)));
+    } else {
+      pegPlane.constant = -(floorIdx * FLOOR_H);
+      if (pegRaycaster.ray.intersectPlane(pegPlane, pegPlaneHit)) {
+        worldPt = pegPlaneHit.clone();
+      }
+    }
+
+    if (!worldPt) return null;
+    return {
+      worldX: worldPt.x,
+      worldZ: worldPt.z,
+      mx: worldPt.x + CX,
+      mz: worldPt.z + CZ,
+      floorIdx,
+      floorY: floorIdx * FLOOR_H,
+    };
+  }
+
+  function enterWalkAtPoint(pt) {
+    if (!pt) return;
+    const lookDir = new THREE.Vector3();
+    camera.getWorldDirection(lookDir);
+    const dropYaw = Math.atan2(-lookDir.x, -lookDir.z);
+    setFollowedCat(-1);
+    setNavMode('walk', { x: pt.mx, y: pt.mz }, dropYaw, pt.floorY);
+    const fMeta = BUILDING_FLOORS[pt.floorIdx];
+    if (fMeta) showCatToast(`🚶 1ª Pessoa · ${fMeta.short}`);
+  }
+
+  enterWalkAtClientPoint = (clientX, clientY) => {
+    const pt = pickWalkablePointFromClient(clientX, clientY);
+    if (pt) enterWalkAtPoint(pt);
+  };
+
+  function updatePegmanDropTarget(clientX, clientY) {
+    const pt = pickWalkablePointFromClient(clientX, clientY);
+    if (!pt) {
+      pegmanMarker.visible = false;
+      pendingDrop = null;
+      if (pegmanGhostLabel) pegmanGhostLabel.textContent = 'Arraste sobre a maquete 3D';
+      return;
+    }
+
+    pegmanMarker.position.set(pt.worldX, pt.floorY + 0.04, pt.worldZ);
+    pegmanMarker.visible = true;
+    pendingDrop = pt;
+    const fMeta = BUILDING_FLOORS[pt.floorIdx];
+    if (pegmanGhostLabel) {
+      pegmanGhostLabel.textContent = `Soltar em: ${fMeta ? fMeta.short : 'Térreo'}`;
+    }
+  }
+
+  if (pegmanDock && pegmanGhost) {
+    pegmanDock.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      isDraggingPegman = true;
+      pendingDrop = null;
+      pegmanDock.classList.add('dragging');
+      pegmanGhost.style.display = 'inline-flex';
+      pegmanGhost.style.left = `${e.clientX}px`;
+      pegmanGhost.style.top = `${e.clientY}px`;
+      controls.enabled = false;
+      updatePegmanDropTarget(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDraggingPegman) return;
+      pegmanGhost.style.left = `${e.clientX}px`;
+      pegmanGhost.style.top = `${e.clientY}px`;
+      updatePegmanDropTarget(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDraggingPegman) return;
+      isDraggingPegman = false;
+      pegmanDock.classList.remove('dragging');
+      pegmanGhost.style.display = 'none';
+      pegmanMarker.visible = false;
+
+      if (pendingDrop) {
+        const dropPt = pendingDrop;
+        pendingDrop = null;
+        enterWalkAtPoint(dropPt);
+      } else {
+        controls.enabled = navMode === 'orbit';
+      }
+    });
+  }
+}
 document.getElementById('btn-reset-cam').addEventListener('click', () => {
   setFollowedCat(-1);
   setNavMode('orbit');
@@ -2894,8 +3100,8 @@ if (btnOnly32) {
     fullBuilding.setMaxFloor(-1);
     syncFloorUI();
     if (navMode === 'orbit') {
-      camera.position.set(0, 13.5, 12.0);
-      controls.target.set(0, 0.5, 0);
+      camera.position.set(...DEFAULT_ORBIT_POS);
+      controls.target.set(...DEFAULT_ORBIT_TARGET);
       controls.update();
     }
   });
@@ -3082,7 +3288,8 @@ document.getElementById('minimap-card').addEventListener('click', (e) => {
   const mx = -0.3 + ((e.clientX - rect.left) / rect.width) * (PLAN_META.totalWidth + 0.6);
   const my = -0.3 + ((e.clientY - rect.top) / rect.height) * (PLAN_META.totalDepth + 0.6);
   if (!isBlocked(toX(mx), toZ(my))) {
-    setNavMode('walk', { x: mx, y: my }, navMode === 'walk' ? yaw : -1.25);
+    const targetFloorY = navMode === 'walk' ? playerFloorY : getActiveVisibleFloorIdx() * FLOOR_H;
+    setNavMode('walk', { x: mx, y: my }, navMode === 'walk' ? yaw : -1.25, targetFloorY);
   }
 });
 

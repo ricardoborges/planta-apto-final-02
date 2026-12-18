@@ -247,6 +247,57 @@
       accent-color: var(--accent);
       cursor: pointer;
     }
+
+    .pegman-dock {
+      position: absolute;
+      top: 56px;
+      right: 14px;
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 7px 13px 7px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.38);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pegman-dock:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 8px 22px rgba(234, 88, 12, 0.50);
+    }
+    .pegman-dock.dragging {
+      cursor: grabbing;
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+    .pegman-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 999px;
+      background: rgba(20, 26, 30, 0.92);
+      color: #fff;
+      border: 1.5px solid #f59e0b;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      transform: translate(-50%, -125%);
+      white-space: nowrap;
+    }
   </style>
   <script type="importmap">
     {
@@ -398,8 +449,22 @@
         <button id="btn-pointer-lock" class="fs-btn" style="display:none;" title="Trava o cursor na cena para olhar 360° livremente (ESC para sair)">🎯 Travar Mouse (360°)</button>
         <button id="btn-fullscreen" class="fs-btn" title="Alternar tela cheia">⛶ Tela cheia</button>
       </div>
+      <div id="pegman-dock" class="pegman-dock" title="Arraste e solte em qualquer ponto da maquete para entrar em 1ª Pessoa exatamente ali (estilo Street View)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="4.5" r="2.8" />
+          <path d="M9 8.5c-1.1 0-2 .9-2 2v4.2c0 .6.4 1 1 1h.8V21c0 .6.4 1 1 1h1.4v-5.2h1.6V22h1.4c.6 0 1-.4 1-1v-5.3h.8c.6 0 1-.4 1-1v-4.2c0-1.1-.9-2-2-2H9z" />
+        </svg>
+        <span>Arraste p/ 1ª Pessoa</span>
+      </div>
+      <div id="pegman-ghost" class="pegman-ghost">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" aria-hidden="true">
+          <circle cx="12" cy="4.5" r="2.8" />
+          <path d="M9 8.5c-1.1 0-2 .9-2 2v4.2c0 .6.4 1 1 1h.8V21c0 .6.4 1 1 1h1.4v-5.2h1.6V22h1.4c.6 0 1-.4 1-1v-5.3h.8c.6 0 1-.4 1-1v-4.2c0-1.1-.9-2-2-2H9z" />
+        </svg>
+        <span id="pegman-ghost-label">Solte na maquete</span>
+      </div>
       <div id="hud-help" class="hud-3d-help">
-        <span><strong>Maquete:</strong> Arraste para girar · Scroll para zoom · Botão direito para mover</span>
+        <span><strong>Maquete:</strong> Arraste para girar · Scroll para zoom · Botão direito para mover · <strong>Clique duplo</strong> para 1ª Pessoa</span>
       </div>
       <div id="minimap-card" class="minimap-card" title="Clique no mapa para ir até o ponto">
         <svg id="minimap-svg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -408,6 +473,6 @@
     </section>
   </main>
 
-  <script type="module" src="viewer3d.js?v=21"></script>
+  <script type="module" src="viewer3d.js?v=36"></script>
 </body>
 </html>
