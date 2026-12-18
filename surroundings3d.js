@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildVistaAlegre3D } from './neighborBuilding3d.js?v=2';
 import { buildSouthNeighborHouse3D } from './southNeighbor3d.js?v=2';
+import { buildNeighborhood3D } from './neighborhood3d.js?v=2';
 
 /**
  * Entorno arquitetônico 3D em escala real (1:1 em metros)
@@ -496,7 +497,15 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
     terracottaRoofMat: MAT.terracottaRoof,
   });
 
-  // (Prédios genéricos do outro lado da Rua Monsenhor Gaspar Sadoc removidos a pedido do usuário.)
+  // === 6. MAQUETE DO BAIRRO COSTA AZUL (SETOR 1: QUADRA CENTRAL, PARÓQUIA SANTA ROSA, CLÓVIS VEIGA E ORLA) ===
+  const neighborhood = buildNeighborhood3D({
+    parent: group,
+    toX,
+    toZ,
+    GROUND_Y,
+    LOWER_STREET_Y,
+    UPPER_STREET_Y,
+  });
 
   // === 7. VEGETAÇÃO TROPICAL RICA (ÁRVORE FLORIDA DA VARANDA + MATA DOS FUNDOS + PALMEIRAS) ===
   function addLushTree(tx, tz, scale = 1.0, flowering = false, seed = 1) {
@@ -656,6 +665,7 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
 
     vistaAlegre.setLighting(preset);
     southHouse.setLighting(preset);
+    neighborhood.setLighting(preset);
 
     MAT.lampBulb.emissiveIntensity = isNight ? 2.4 : isSunset ? 0.9 : 0.1;
     const lightIntensity = isNight ? 2.2 : isSunset ? 0.65 : 0.0;
@@ -683,6 +693,7 @@ export function buildSurroundings3D({ scene, toX, toZ }) {
 
   return {
     group,
+    neighborhoodGroup: neighborhood.group,
     setLighting,
     updateCutaway,
     setFullBuildingMode,

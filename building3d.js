@@ -2000,16 +2000,14 @@ export function buildFullBuilding3D({ toX, toZ, ROOMS, WALLS, WINDOWS }) {
     // Caixinha preta de interfone/sensor fixada nos pilares metálicos da pérgola (Fotos 1 e 2!)
     addBox(g, -15.08, y + 2.02, 3.12, 0.11, 0.22, 0.10, MAT.frame, false, false);
     addBox(g, -15.08, y + 2.02, 5.66, 0.11, 0.22, 0.10, MAT.frame, false, false);
-    // Travessas brancas transversais a cada ~0,65 m com balanço de ~0,65 m sobre as abas de grama!
+    // Travessas brancas transversais a cada ~0,625 m alinhadas à largura do pontilhão/portão (Z = 3.12..5.77)
     for (let tx = -18.45; tx <= -13.45; tx += 0.625) {
-      addBox(g, tx, y + 2.52, 2.48, 0.06, 0.07, 3.94, MAT.whiteMetal, false, false);
+      addBox(g, tx, y + 2.52, 3.12, 0.06, 0.07, 2.65, MAT.whiteMetal, false, false);
     }
-    addBox(g, -18.50, y + 2.52, 2.52, 5.12, 0.06, 0.06, MAT.whiteMetal, false, false);
     addBox(g, -18.50, y + 2.52, 3.14, 5.12, 0.07, 0.07, MAT.whiteMetal, false, false);
     addBox(g, -18.50, y + 2.52, 4.41, 5.12, 0.06, 0.06, MAT.whiteMetal, false, false);
     addBox(g, -18.50, y + 2.52, 5.68, 5.12, 0.07, 0.07, MAT.whiteMetal, false, false);
-    addBox(g, -18.50, y + 2.52, 6.36, 5.12, 0.06, 0.06, MAT.whiteMetal, false, false);
-    addBox(g, -18.55, y + 2.59, 2.42, 5.20, 0.03, 4.06, MAT.polycarbonate, false, false);
+    addBox(g, -18.55, y + 2.59, 3.06, 5.20, 0.03, 2.78, MAT.polycarbonate, false, false);
 
     // === COBERTURAS DAS VAGAS DE GARAGEM AO LADO DO PONTILHÃO (FOTOS 1 E 2!) ===
     // 1) LADO NORTE (Z = -3.96..+2.48, X = -18.46..-13.42): Cobertura cinza-chumbo inclinada cobrindo as vagas Norte (Foto 1!)

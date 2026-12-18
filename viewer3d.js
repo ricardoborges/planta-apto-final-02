@@ -11,8 +11,8 @@ import {
   CLOSETS,
 } from './plan-data.js?v=2';
 import { createApartmentCat, createSofaSchedule } from './cat3d.js?v=7';
-import { buildSurroundings3D } from './surroundings3d.js?v=12';
-import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=38';
+import { buildSurroundings3D } from './surroundings3d.js?v=13';
+import { buildFullBuilding3D, BUILDING_FLOORS, FLOOR_H } from './building3d.js?v=39';
 
 const CEILING_H = 2.65;
 const DOOR_H = 2.10;
@@ -38,7 +38,7 @@ renderer.toneMappingExposure = 0.90;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#dfe8ef');
-scene.fog = new THREE.Fog('#dfe8ef', 65, 195);
+scene.fog = new THREE.Fog('#dfe8ef', 150, 560);
 
 // Ambiente de reflexos realistas (PMREM RoomEnvironment — intensidade contida para não estourar o branco)
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -49,7 +49,7 @@ scene.environmentIntensity = 0.28;
 const DEFAULT_ORBIT_POS = [0, 18.0, 2.4];
 const DEFAULT_ORBIT_TARGET = [0, 0.4, -0.6];
 
-const camera = new THREE.PerspectiveCamera(ORBIT_FOV, 1, 0.05, 240);
+const camera = new THREE.PerspectiveCamera(ORBIT_FOV, 1, 0.05, 720);
 camera.position.set(...DEFAULT_ORBIT_POS);
 
 function applyWalkFov() {
@@ -67,7 +67,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI / 2 - 0.04;
 controls.minDistance = 0.55;
-controls.maxDistance = 95;
+controls.maxDistance = 260;
 controls.target.set(...DEFAULT_ORBIT_TARGET);
 
 // === TEXTURAS PBR PROCEDURAIS (ALBEDO + BUMP) ===
@@ -3079,7 +3079,9 @@ document.getElementById('toggle-cat').addEventListener('change', (e) => {
   });
 });
 const toggleSurroundings = document.getElementById('toggle-surroundings');
+const toggleNeighborhood = document.getElementById('toggle-neighborhood');
 const btnIsolateBuilding = document.getElementById('btn-isolate-building');
+const btnViewNeighborhood = document.getElementById('btn-view-neighborhood');
 
 function setIsolateBuilding(isolated) {
   const showSurroundings = !isolated;
@@ -3089,6 +3091,26 @@ function setIsolateBuilding(isolated) {
     btnIsolateBuilding.classList.toggle('active', isolated);
     btnIsolateBuilding.textContent = isolated ? '🏙️ Mostrar Vizinhança' : '🏝️ Isolar Meu Prédio';
   }
+}
+
+if (toggleNeighborhood && surroundings.neighborhoodGroup) {
+  toggleNeighborhood.addEventListener('change', (e) => {
+    surroundings.neighborhoodGroup.visible = e.target.checked;
+  });
+}
+
+if (btnViewNeighborhood) {
+  btnViewNeighborhood.addEventListener('click', () => {
+    setNavMode('orbit');
+    setIsolateBuilding(false);
+    if (surroundings.neighborhoodGroup) surroundings.neighborhoodGroup.visible = true;
+    if (toggleNeighborhood) toggleNeighborhood.checked = true;
+    fullBuilding.setMaxFloor(BUILDING_FLOORS.length - 1);
+    syncFloorUI();
+    controls.target.set(toX(10), 4, toZ(36));
+    camera.position.set(toX(105), 78, toZ(110));
+    controls.update();
+  });
 }
 
 if (toggleSurroundings) {
